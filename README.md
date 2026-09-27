@@ -1,12 +1,62 @@
-# React + Vite
+# MuniTrack Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend web de MuniTrack para la gestión municipal de ciudadanos, áreas, operadores e incidencias.
 
-Currently, two official plugins are available:
+## Tecnologías
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- React 19 y Vite.
+- React Router 6.
+- Bootstrap y React Bootstrap.
+- Context y custom hooks.
+- `fetch`, sin Axios ni administradores externos de estado o formularios.
 
-## Expanding the ESLint configuration
+## Puesta en marcha
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Copiar `.env.example` como `.env.local`.
+2. Configurar `VITE_API_URL` con la URL de MuniTrack API.
+3. Instalar dependencias con `npm install`.
+4. Iniciar con `npm run dev`.
+
+Comandos de verificación:
+
+```bash
+npm run lint
+npm run build
+```
+
+## Roles
+
+- `SysAdmin`: acceso total; su cuenta está protegida y no se administra desde la web.
+- `OperatorElite`: administra ciudadanos, áreas, incidencias y operadores Elite/Basic.
+- `OperatorBasic`: administra ciudadanos, áreas e incidencias; no accede a operadores.
+- `Citizen`: consulta exclusivamente sus datos e incidencias.
+
+## Arquitectura frontend
+
+```text
+Página React
+  → useApiRequest
+  → servicio del recurso
+  → apiRequest
+  → MuniTrack API
+  → estado visual de carga, éxito o error
+```
+
+`AuthContext` conserva la sesión, usuario y rol. `ProtectedRoute` controla el acceso visual a las rutas, mientras que la autorización definitiva debe aplicarse también en la API.
+
+## Contrato de autenticación esperado
+
+```json
+{
+  "accessToken": "...",
+  "expiresAt": "2026-09-26T18:00:00Z",
+  "mustChangePassword": false,
+  "user": {
+    "id": "459850",
+    "displayName": "Nombre Apellido",
+    "role": "OperatorElite"
+  }
+}
+```
+
+La implementación completa y la preparación para la defensa están documentadas en [docs/GUIA_COLOQUIO_FRONTEND.md](docs/GUIA_COLOQUIO_FRONTEND.md).
