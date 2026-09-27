@@ -5,3 +5,13 @@
 .bg-fondo {
   background-image: url('/src/assets/fd8.png');
 }
+
+.form-screen {
+  min-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.form-card {
+  max-width: 720px;
+  margin: 2rem 0;
+}

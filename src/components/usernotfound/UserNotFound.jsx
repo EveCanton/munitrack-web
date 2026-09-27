@@ -1,7 +1,20 @@
 import React from "react";
 import { Modal, Button } from "react-bootstrap";
+import { useLocation, useNavigate } from "react-router-dom";
 
-const UserNotFound = ({ show = true, handleClose = () => {} }) => {
+const UserNotFound = ({ show = true }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const searchedDni = location.state?.dni || "";
+
+  const handleClose = () => {
+    navigate("/CitizenSearch");
+  };
+
+  const handleCreateCitizen = () => {
+    navigate("/citizens/new", { state: { dni: searchedDni } });
+  };
+
   return (
     <Modal show={show} onHide={handleClose} centered>
       <Modal.Header closeButton className="text-white">
@@ -17,7 +30,9 @@ const UserNotFound = ({ show = true, handleClose = () => {} }) => {
         <Button variant="secondary" onClick={handleClose}>
           Cerrar
         </Button>
-        <Button variant="success">Ingresar nuevo ciudadano</Button>
+        <Button variant="success" onClick={handleCreateCitizen}>
+          Ingresar nuevo ciudadano
+        </Button>
       </Modal.Footer>
     </Modal>
   );

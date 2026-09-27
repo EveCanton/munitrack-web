@@ -1,7 +1,7 @@
 import './TopBar.css'
 import { useNavigate } from "react-router-dom";
 
-const TopBar = () => {
+const TopBar = ({ currentOperator }) => {
   const navigate = useNavigate();
 
   const handleLogOut = () => {
@@ -22,17 +22,24 @@ const TopBar = () => {
 navigate("/AreaDetails");
   };
 
-  const operador = {
-    nombre: "Juan Perez",
-    nivel: "Operador Nivel 1"
-  };
+  const operatorName = [currentOperator?.nombre, currentOperator?.apellido]
+    .filter(Boolean)
+    .join(" ")
+    .trim() || "Juan Perez";
+  const operatorLevel = currentOperator?.cargo || "Operador Nivel 1";
 
   return (
     <nav className="navbar navbar-dark bg-dark" id="navbar">
       <div className="container d-flex justify-content-between align-items-center">
 
         <div className="d-flex align-items-center gap-4">
-          <span className="navbar-brand mb-0 h1">MuniTrack</span>
+          <button
+            type="button"
+            className="navbar-brand mb-0 h1 border-0 bg-transparent text-white"
+            onClick={handleGoToHome}
+          >
+            MuniTrack
+          </button>
           <button className="nav-btn" onClick={handleGoToHome}>
             Home
           </button>
@@ -47,8 +54,8 @@ navigate("/AreaDetails");
 
         <div className="d-flex align-items-center gap-3">
           <div className="text-end me-2">
-            <div className="fw-bold text-white">{operador.nombre}</div>
-            <div className="small text-white">{operador.nivel}</div>
+            <div className="fw-bold text-white">{operatorName}</div>
+            <div className="small text-white">{operatorLevel}</div>
           </div>
 
           <i className="bi bi-person-circle fs-3 text-white"></i>

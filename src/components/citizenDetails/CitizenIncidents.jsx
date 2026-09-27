@@ -28,7 +28,7 @@ const CitizenIncidents = ({ ciudadano }) => {
                 </tr>
               </thead>
               <tbody>
-                {ciudadano.incidencias.map((incidence) => (
+                {ciudadano.incidencias.length > 0 ? ciudadano.incidencias.map((incidence) => (
                   <tr key={incidence.id}>
                     <td>{incidence.fechaIngreso}</td>
                     <td>{incidence.tipo}</td>
@@ -54,7 +54,13 @@ const CitizenIncidents = ({ ciudadano }) => {
                     <td>{incidence.operador}</td>
                     <td>{incidence.acciones}</td>
                   </tr>
-                ))}
+                )) : (
+                  <tr>
+                    <td colSpan="7" className="text-center py-4 text-muted">
+                      Este ciudadano todavIa no tiene incidencias registradas.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -62,7 +68,7 @@ const CitizenIncidents = ({ ciudadano }) => {
       </div>
       <div className="d-flex justify-content-end mt-3 mb-3">
         <button className="btn btn-success" id="styleButton" onClick={handleAddIncidenceClick}>
-          <i class="bi bi-plus-circle-fill"></i> Agregar Incidencia
+          <i className="bi bi-plus-circle-fill"></i> Agregar Incidencia
         </button>
       </div>
     </div>

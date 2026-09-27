@@ -3,18 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { Form, FormGroup } from "react-bootstrap";
 import "./Login.css";
 
-const Login = ({ onLogin }) => {
+const Login = ({ onLogin, operators = [] }) => {
   const [nLegajo, setNLegajo] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({
     nLegajo: false,
     password: false,
+    credentials: false,
   })
-  const operadores = [
-    { nLegajo: 1111, password: "admin", nombre: "Evelyn" },
-    { nLegajo: 1002, password: "admin123", nombre: "Luis" },
-    { nLegajo: 1003, password: "soporte456", nombre: "Ana" },
-  ];
 
   const nLegajoRef = useRef(null);
   const passwordRef = useRef(null);
@@ -26,6 +22,7 @@ const Login = ({ onLogin }) => {
     setErrors((prevErrors) => ({
       ...prevErrors,
       nLegajo: false,
+      credentials: false,
     }))
   }
 
@@ -34,6 +31,7 @@ const Login = ({ onLogin }) => {
     setErrors((prevErrors) => ({
       ...prevErrors,
       password: false,
+      credentials: false,
     }))
   }
 
@@ -59,7 +57,7 @@ const Login = ({ onLogin }) => {
       return;
       
     }
-    const operador = operadores.find(
+    const operador = operators.find(
     (op) => op.nLegajo.toString() === nLegajo && op.password === password
     );
     if (!operador) {
@@ -67,13 +65,10 @@ const Login = ({ onLogin }) => {
       return;
     }
 
-    onLogin();
+    onLogin(operador);
     navigate("/citizenSearch");
    } 
-    
-    const handleRegisterClick = () => {
-      navigate("/operators/new")
-    } 
+
     const handleForgotPassword = () =>{
       navigate("/ForgotPassword")
     }
@@ -96,8 +91,8 @@ const Login = ({ onLogin }) => {
               onChange={handleChangeNlegajo}
               ref={nLegajoRef}
             />
-            {errors.email && (
-              <p className="text-danger mt-2">Debe completar el campo email</p>
+            {errors.nLegajo && (
+              <p className="text-danger mt-2">Debe completar el número de legajo</p>
             )}
           </FormGroup>
           <FormGroup className="mb-2">
@@ -131,8 +126,13 @@ const Login = ({ onLogin }) => {
               Ingresar
             </button>
           </div>
+          {errors.credentials && (
+            <p className="text-danger mt-3 mb-0">
+              El legajo o la contraseña ingresados no son válidos.
+            </p>
+          )}
           <p className="text-end mt-2">
-              <button className="ms-2" id="link-style" onClick={handleForgotPassword}>Olvide mi Contraseña </button>
+              <button className="ms-2" id="link-style" type="button" onClick={handleForgotPassword}>Olvide mi Contraseña </button>
 
           </p>
         </Form>

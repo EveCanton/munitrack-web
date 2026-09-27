@@ -1,21 +1,29 @@
+import { useState } from "react";
 import { Form, InputGroup, Button, Card, Row, Col } from "react-bootstrap";
 import { Search } from "lucide-react";
 import TopBar from "../topBar/TopBar.jsx";
 import './CitizenSearch.css'
 
-const CitizenSearch = ({ onSearch, search }) => {
+const CitizenSearch = ({ currentOperator, onSubmitSearch }) => {
+  const [search, setSearch] = useState("");
+
   const handleSearch = (event) => {
-    onSearch(event.target.value);
+    setSearch(event.target.value);
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    onSubmitSearch(search);
   };
 
   return (
     <>
-      <TopBar />
+      <TopBar currentOperator={currentOperator} />
       <div id="fondo">
       <div className="container mt-3" >
         {/* Card para el buscador */}
         <Card className="p-3 shadow-sm mb-3" style={{ borderRadius: "12px" }}>
-          <Form.Group className="mb-0" controlId="searchCitizen">
+          <Form.Group as="form" className="mb-0" controlId="searchCitizen" onSubmit={handleSubmit}>
             <InputGroup>
               <Form.Control
                 type="text"
@@ -27,6 +35,7 @@ const CitizenSearch = ({ onSearch, search }) => {
               <Button id="buttonEnter"
                 className="d-flex align-items-center gap-2"
                 style={{ borderRadius: "0 8px 8px 0" }}
+                type="submit"
               >
                 <Search size={18} />
                 Consultar Ciudadano
