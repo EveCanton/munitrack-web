@@ -1,21 +1,28 @@
-import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { ROLES } from "../../constants/roles";
+import { useAuth } from "../../hooks/useAuth";
 
-/**
- * ProtectedRoute
- *
- * Props:
- *  - isSignedIn: boolean que indica si el usuario está logueado
- *  - children: el componente que queremos proteger
- */
-const ProtectedRoute = ({ isSignedIn, children }) => {
-  // Si el usuario no está logueado, lo redirige al login
-  if (!isSignedIn) {
-    return <Navigate to="/login" replace />;
+const ProtectedRoute = ({ allowedRoles, allowPasswordChange = false }) => {
+  const { isAuthenticated, role, session } = useAuth();
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Si está logueado, renderiza el componente protegido
-  return children;
+  if (
+    role === ROLES.CITIZEN &&
+    session?.mustChangePassword &&
+    !allowPasswordChange
+  ) {
+    return <Navigate to="/change-password" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  return <Outlet />;
 };
 
 export default ProtectedRoute;

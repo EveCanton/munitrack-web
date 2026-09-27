@@ -1,236 +1,69 @@
-import { BrowserRouter, Route, Routes, Navigate, useNavigate } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
-import Login from "../components/login/Login";
-import CreateOperador from "../components/createOperator/CreateOperator";
-import CreateCitizen from "../components/createCitizen/CreateCitizen";
-import CitizenDetails from "../components/citizenDetails/CitizenDetails";
-import IncidenceDetails from "../components/incidenceDetails/IncidenceDetails";
-import UserNotFound from "../components/usernotfound/UserNotFound";
-import CitizenSearch from "../components/citizenSearch/CitizenSearch";
-import ForgotPassword from "../components/forgotPassword/ForgotPassword";
-import AreaDetails from "../components/areaDetails/AreaDetails";
-import {
-  ciudadanosIniciales,
-  operadoresIniciales,
-  areasIniciales,
-} from "../Citizen";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import AppLayout from "../components/layout/AppLayout";
+import ProtectedRoute from "../components/protectedRouted/ProtectedRoute";
+import { MUNICIPAL_ROLES, OPERATOR_MANAGER_ROLES, ROLES } from "../constants/roles";
+import { useAuth } from "../hooks/useAuth";
+import AreasPage from "../pages/areas/AreasPage";
+import ChangePasswordPage from "../pages/auth/ChangePasswordPage";
+import LoginPage from "../pages/auth/LoginPage";
+import MyIncidentDetailPage from "../pages/citizenPortal/MyIncidentDetailPage";
+import MyIncidentsPage from "../pages/citizenPortal/MyIncidentsPage";
+import ProfilePage from "../pages/citizenPortal/ProfilePage";
+import CitizenDetailPage from "../pages/citizens/CitizenDetailPage";
+import CitizenFormPage from "../pages/citizens/CitizenFormPage";
+import CitizensPage from "../pages/citizens/CitizensPage";
+import DashboardPage from "../pages/dashboard/DashboardPage";
+import ErrorPage from "../pages/errors/ErrorPage";
+import IncidentDetailPage from "../pages/incidents/IncidentDetailPage";
+import IncidentFormPage from "../pages/incidents/IncidentFormPage";
+import IncidentsPage from "../pages/incidents/IncidentsPage";
+import OperatorFormPage from "../pages/operators/OperatorFormPage";
+import OperatorsPage from "../pages/operators/OperatorsPage";
 
-const STORAGE_KEYS = {
-  citizens: "munitrack-citizens",
-  operators: "munitrack-operators",
-  areas: "munitrack-areas",
+const HomeRedirect = () => {
+  const { isAuthenticated, role } = useAuth();
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  return <Navigate to={role === ROLES.CITIZEN ? "/my-incidents" : "/dashboard"} replace />;
 };
 
-const readStorage = (key, fallback) => {
-  const storedValue = window.localStorage.getItem(key);
-
-  if (!storedValue) {
-    return fallback;
-  }
-
-  try {
-    return JSON.parse(storedValue);
-  } catch {
-    return fallback;
-  }
-};
-
-const AppRoutes = () => {
-  const navigate = useNavigate();
-  const [citizens, setCitizens] = useState(() =>
-    readStorage(STORAGE_KEYS.citizens, ciudadanosIniciales)
-  );
-  const [operators, setOperators] = useState(() =>
-    readStorage(STORAGE_KEYS.operators, operadoresIniciales)
-  );
-  const [areas, setAreas] = useState(() =>
-    readStorage(STORAGE_KEYS.areas, areasIniciales)
-  );
-  const [currentOperator, setCurrentOperator] = useState(null);
-
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.citizens, JSON.stringify(citizens));
-  }, [citizens]);
-
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.operators, JSON.stringify(operators));
-  }, [operators]);
-
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEYS.areas, JSON.stringify(areas));
-  }, [areas]);
-
-  const citizensByDni = useMemo(
-    () => Object.fromEntries(citizens.map((citizen) => [citizen.dni, citizen])),
-    [citizens]
-  );
-
-  const handleLogin = (operator) => {
-    setCurrentOperator(operator);
-  };
-
-  const handleSearchCitizen = (dni) => {
-    const sanitizedDni = dni.trim();
-
-    if (!sanitizedDni) {
-      return;
-    }
-
-    if (citizensByDni[sanitizedDni]) {
-      navigate(`/citizens/${sanitizedDni}`);
-      return;
-    }
-
-    navigate("/UserNotFound", { state: { dni: sanitizedDni } });
-  };
-
-  const handleCreateCitizen = (citizenData) => {
-    const citizenExists = citizens.some((citizen) => citizen.dni === citizenData.dni);
-
-    if (citizenExists) {
-      return { ok: false, message: "El ciudadano ya se encuentra registrado." };
-    }
-
-    const newCitizen = {
-      ...citizenData,
-      incidencias: [],
-    };
-
-    setCitizens((previousCitizens) => [...previousCitizens, newCitizen]);
-    navigate(`/citizens/${newCitizen.dni}`);
-    return { ok: true };
-  };
-
-  const handleCreateOperator = (operatorData) => {
-    const operatorExists = operators.some(
-      (operator) => operator.nLegajo === operatorData.nLegajo
-    );
-
-    if (operatorExists) {
-      return { ok: false, message: "Ya existe un operador con ese legajo." };
-    }
-
-    const newOperator = {
-      ...operatorData,
-      password: operatorData.password || operatorData.nLegajo,
-    };
-
-    setOperators((previousOperators) => [...previousOperators, newOperator]);
-    return { ok: true };
-  };
-
-  const handleDeleteArea = (areaId) => {
-    const shouldDelete = window.confirm("¿Desea eliminar esta área?");
-
-    if (!shouldDelete) {
-      return;
-    }
-
-    setAreas((previousAreas) => previousAreas.filter((area) => area.id !== areaId));
-  };
-
-  const handleEditArea = (areaId) => {
-    const areaToEdit = areas.find((area) => area.id === areaId);
-
-    if (!areaToEdit) {
-      return;
-    }
-
-    const newTitle = window.prompt("Nuevo nombre del área", areaToEdit.titulo);
-
-    if (!newTitle || !newTitle.trim()) {
-      return;
-    }
-
-    const newDescription = window.prompt(
-      "Nueva descripción del área",
-      areaToEdit.desc
-    );
-
-    if (!newDescription || !newDescription.trim()) {
-      return;
-    }
-
-    setAreas((previousAreas) =>
-      previousAreas.map((area) =>
-        area.id === areaId
-          ? {
-              ...area,
-              titulo: newTitle.trim(),
-              desc: newDescription.trim(),
-            }
-          : area
-      )
-    );
-  };
-
-  return (
+const RouterPrincipal = () => (
+  <BrowserRouter>
     <Routes>
-      <Route path="/" element={<Navigate to="/login" />} />
-      <Route
-        path="/login"
-        element={<Login onLogin={handleLogin} operators={operators} />}
-      />
-      <Route
-        path="/operators/new"
-        element={
-          <CreateOperador
-            currentOperator={currentOperator}
-            onCreateOperator={handleCreateOperator}
-          />
-        }
-      />
-      <Route
-        path="/citizens/new"
-        element={
-          <CreateCitizen
-            currentOperator={currentOperator}
-            onCreateCitizen={handleCreateCitizen}
-          />
-        }
-      />
-      <Route
-        path="/citizens/:id"
-        element={
-          <CitizenDetails
-            citizens={citizens}
-            currentOperator={currentOperator}
-          />
-        }
-      />
-      <Route path="/incidenceDetails" element={<IncidenceDetails />} />
-      <Route path="/UserNotFound" element={<UserNotFound />} />
-      <Route
-        path="/CitizenSearch"
-        element={
-          <CitizenSearch
-            currentOperator={currentOperator}
-            onSubmitSearch={handleSearchCitizen}
-          />
-        }
-      />
-      <Route path="/ForgotPassword" element={<ForgotPassword />} />
-      <Route
-        path="/AreaDetails"
-        element={
-          <AreaDetails
-            currentOperator={currentOperator}
-            areas={areas}
-            onDeleteArea={handleDeleteArea}
-            onEditArea={handleEditArea}
-          />
-        }
-      />
+      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.CITIZEN]} allowPasswordChange />}>
+        <Route path="/change-password" element={<ChangePasswordPage />} />
+      </Route>
+      <Route element={<ProtectedRoute allowedRoles={MUNICIPAL_ROLES} />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/citizens" element={<CitizensPage />} />
+          <Route path="/citizens/new" element={<CitizenFormPage />} />
+          <Route path="/citizens/:dni" element={<CitizenDetailPage />} />
+          <Route path="/citizens/:dni/edit" element={<CitizenFormPage />} />
+          <Route path="/citizens/:dni/incidents/new" element={<IncidentFormPage />} />
+          <Route path="/areas" element={<AreasPage />} />
+          <Route path="/incidents" element={<IncidentsPage />} />
+          <Route path="/incidents/:id" element={<IncidentDetailPage />} />
+          <Route path="/incidents/:id/edit" element={<IncidentFormPage />} />
+          <Route element={<ProtectedRoute allowedRoles={OPERATOR_MANAGER_ROLES} />}>
+            <Route path="/operators" element={<OperatorsPage />} />
+            <Route path="/operators/new" element={<OperatorFormPage />} />
+            <Route path="/operators/:legajo/edit" element={<OperatorFormPage />} />
+          </Route>
+        </Route>
+      </Route>
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.CITIZEN]} />}>
+        <Route element={<AppLayout />}>
+          <Route path="/my-incidents" element={<MyIncidentsPage />} />
+          <Route path="/my-incidents/:id" element={<MyIncidentDetailPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
+      </Route>
+      <Route path="/unauthorized" element={<ErrorPage code="403" title="Sin autorización" message="Tu cuenta no tiene permisos para acceder a esta sección." />} />
+      <Route path="*" element={<ErrorPage code="404" title="Página no encontrada" message="La dirección solicitada no existe en MuniTrack." />} />
     </Routes>
-  );
-};
-
-const RouterPrincipal = () => {
-  return (
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
-  );
-};
+  </BrowserRouter>
+);
 
 export default RouterPrincipal;
