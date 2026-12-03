@@ -1,18 +1,23 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import AppLayout from "../components/layout/AppLayout";
-import ProtectedRoute from "../components/protectedRouted/ProtectedRoute";
+import ProtectedRoute from "../routes/protected/ProtectedRoute";
+import AreaDetails from "../components/areas/areaDetails/AreaDetails";
+import CitizenDetails from "../components/citizens/citizenDetails/CitizenDetails";
+import CitizenSearch from "../components/citizens/citizenSearch/CitizenSearch";
+import CreateCitizen from "../components/citizens/createCitizen/CreateCitizen";
+import CreateOperator from "../components/operators/createOperator/CreateOperator";
+import ForgotPassword from "../components/auth/forgotPassword/ForgotPassword";
+import IncidenceDetails from "../components/incidents/incidenceDetails/IncidenceDetails";
+import Login from "../components/auth/login/Login";
+import TopBar from "../components/shared/topBar/TopBar";
+import UserNotFound from "../components/auth/usernotfound/UserNotFound";
 import { MUNICIPAL_ROLES, OPERATOR_MANAGER_ROLES, ROLES } from "../constants/roles";
 import { useAuth } from "../hooks/useAuth";
-import AreasPage from "../pages/areas/AreasPage";
 import ChangePasswordPage from "../pages/auth/ChangePasswordPage";
-import LoginPage from "../pages/auth/LoginPage";
 import MyIncidentDetailPage from "../pages/citizenPortal/MyIncidentDetailPage";
 import MyIncidentsPage from "../pages/citizenPortal/MyIncidentsPage";
 import ProfilePage from "../pages/citizenPortal/ProfilePage";
-import CitizenDetailPage from "../pages/citizens/CitizenDetailPage";
 import CitizenFormPage from "../pages/citizens/CitizenFormPage";
 import CitizensPage from "../pages/citizens/CitizensPage";
-import DashboardPage from "../pages/dashboard/DashboardPage";
 import ErrorPage from "../pages/errors/ErrorPage";
 import IncidentDetailPage from "../pages/incidents/IncidentDetailPage";
 import IncidentFormPage from "../pages/incidents/IncidentFormPage";
@@ -30,31 +35,37 @@ const RouterPrincipal = () => (
   <BrowserRouter>
     <Routes>
       <Route path="/" element={<HomeRedirect />} />
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/user-not-found" element={<UserNotFound />} />
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CITIZEN]} allowPasswordChange />}>
         <Route path="/change-password" element={<ChangePasswordPage />} />
       </Route>
       <Route element={<ProtectedRoute allowedRoles={MUNICIPAL_ROLES} />}>
-        <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
+        <Route element={<TopBar />}>
+          <Route path="/dashboard" element={<CitizenSearch />} />
           <Route path="/citizens" element={<CitizensPage />} />
-          <Route path="/citizens/new" element={<CitizenFormPage />} />
-          <Route path="/citizens/:dni" element={<CitizenDetailPage />} />
+          <Route path="/citizens/new" element={<CreateCitizen />} />
+          <Route path="/citizens/:dni" element={<CitizenDetails />} />
           <Route path="/citizens/:dni/edit" element={<CitizenFormPage />} />
-          <Route path="/citizens/:dni/incidents/new" element={<IncidentFormPage />} />
-          <Route path="/areas" element={<AreasPage />} />
+          <Route path="/citizens/:dni/incidents/new" element={<IncidenceDetails />} />
+          <Route path="/areas" element={<AreaDetails />} />
           <Route path="/incidents" element={<IncidentsPage />} />
           <Route path="/incidents/:id" element={<IncidentDetailPage />} />
           <Route path="/incidents/:id/edit" element={<IncidentFormPage />} />
           <Route element={<ProtectedRoute allowedRoles={OPERATOR_MANAGER_ROLES} />}>
             <Route path="/operators" element={<OperatorsPage />} />
-            <Route path="/operators/new" element={<OperatorFormPage />} />
+            <Route path="/operators/new" element={<CreateOperator />} />
             <Route path="/operators/:legajo/edit" element={<OperatorFormPage />} />
           </Route>
         </Route>
       </Route>
+      <Route path="/CitizenSearch" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/AreaDetails" element={<Navigate to="/areas" replace />} />
+      <Route path="/ForgotPassword" element={<Navigate to="/forgot-password" replace />} />
+      <Route path="/UserNotFound" element={<Navigate to="/user-not-found" replace />} />
       <Route element={<ProtectedRoute allowedRoles={[ROLES.CITIZEN]} />}>
-        <Route element={<AppLayout />}>
+        <Route element={<TopBar />}>
           <Route path="/my-incidents" element={<MyIncidentsPage />} />
           <Route path="/my-incidents/:id" element={<MyIncidentDetailPage />} />
           <Route path="/profile" element={<ProfilePage />} />

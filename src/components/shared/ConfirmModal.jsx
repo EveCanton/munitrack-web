@@ -5,6 +5,8 @@ const ConfirmModal = ({
   title = "Confirmar acción",
   message,
   confirmLabel = "Confirmar",
+  cancelButtonClass = "",
+  confirmButtonClass = "",
   isLoading = false,
   onCancel,
   onConfirm,
@@ -15,10 +17,10 @@ const ConfirmModal = ({
     </Modal.Header>
     <Modal.Body>{message}</Modal.Body>
     <Modal.Footer>
-      <Button variant="outline-secondary" onClick={onCancel} disabled={isLoading}>
+      <Button variant="outline-secondary" className={cancelButtonClass} onClick={onCancel} disabled={isLoading}>
         Cancelar
       </Button>
-      <Button variant="danger" onClick={onConfirm} disabled={isLoading}>
+      <Button variant="danger" className={confirmButtonClass} onClick={onConfirm} disabled={isLoading}>
         {isLoading ? "Procesando…" : confirmLabel}
       </Button>
     </Modal.Footer>

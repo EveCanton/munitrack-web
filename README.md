@@ -34,13 +34,19 @@ npm run build
 ## Arquitectura frontend
 
 ```text
-Página React
+Componente o página React
   → useApiRequest
   → servicio del recurso
   → apiRequest
   → MuniTrack API
   → estado visual de carga, éxito o error
 ```
+
+Los componentes originales están agrupados por funcionalidad en `src/components/auth`,
+`src/components/citizens`, `src/components/areas`, `src/components/incidents` y
+`src/components/operators`. Los componentes compartidos permanecen en
+`src/components/shared`. Las páginas de `src/pages` cubren las pantallas
+complementarias y los formularios de edición.
 
 `AuthContext` conserva la sesión, usuario y rol. `ProtectedRoute` controla el acceso visual a las rutas, mientras que la autorización definitiva debe aplicarse también en la API.
 

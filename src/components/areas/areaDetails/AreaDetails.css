@@ -1,0 +1,153 @@
+/* cada slide (tarjeta dentro del carrusel) */
+.area-card-wrapper {
+  padding: 0 10px; /* separación entre tarjetas */
+  min-width: 0;
+}
+
+.area-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 30px);
+  border-radius: 16px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+  padding: 2rem 1rem 1rem;
+  background: #fff;
+  width: 100%;
+  min-height: 240px;
+  margin-top: 30px;
+}
+
+
+.icon-circle {
+  position: absolute;
+  top: -25px;
+  left: 30%; 
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+
+.area-card .card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.area-card .card-text {
+  font-size: 0.9rem;
+  color: #555;
+  flex-grow: 1;
+  overflow-wrap: anywhere;
+}
+
+.btn-action {
+  border: 1px solid var(--area-action-color);
+  color: #fff;
+  background: var(--area-action-color);
+  border-radius: 20px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-action.edit { --area-action-color: #6c757d; }
+.btn-action.delete { --area-action-color: #dc3545; }
+.btn-action:hover {
+  color: var(--area-action-color);
+  background-color: #fff;
+}
+
+
+.card-buttons {
+  display: flex;
+  gap: 0.3rem;
+  justify-content: flex-end;
+  margin-top: auto;
+}
+
+
+
+
+.areas-page {
+  min-height: calc(100vh - 56px) !important;
+  overflow: auto;
+}
+
+.areas-slider-container {
+  height: calc(100% - 72px);
+}
+
+
+.area-card .card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.fixed-card-width {
+  flex: 0 0 250px;
+  max-width: 250px; 
+}
+.areas-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+
+.fixed-card-width {
+  flex: 0 0 250px;
+  max-width: 250px;
+  min-width: 250px; 
+}
+.areas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.areas-title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  font-weight: 750;
+}
+
+.areas-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #495057;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 1199px) {
+  .areas-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 991px) {
+  .areas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 575px) {
+  .areas-header { align-items: stretch; flex-direction: column; }
+  .areas-grid { grid-template-columns: minmax(0, 1fr); }
+  .area-card-wrapper { width: 100%; max-width: 320px; margin-inline: auto; padding: 0; }
+  .area-card { min-height: 180px; padding: 1.75rem 0.9rem 0.9rem; }
+  .card-buttons { flex-wrap: wrap; }
+}
+
+.area-description-input { resize: none; }

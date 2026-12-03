@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, Card, Col, Form, Row } from "react-bootstrap";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import FeedbackAlert from "../../components/shared/FeedbackAlert";
 import PageHeader from "../../components/shared/PageHeader";
 import { ErrorState, LoadingState } from "../../components/shared/PageState";
@@ -12,15 +12,17 @@ import { geographyService } from "../../services/geographyService";
 import { incidentService } from "../../services/incidentService";
 import { operatorService } from "../../services/operatorService";
 import { asList, fullName } from "../../utils/data";
+import { getLocalToday } from "../../utils/date";
 import { validateIncident } from "../../utils/validation";
 
-const today = new Date().toISOString().slice(0, 10);
-const emptyValues = { citizenDni: "", operatorNLegajo: "", areaId: "", type: "", state: "Started", date: today, description: "", address: "", normalizedAddress: "", province: "Santa Fe", municipality: "Granadero Baigorria", locality: "Granadero Baigorria", latitude: null, longitude: null, locationVerified: false };
+const emptyValues = { citizenDni: "", operatorNLegajo: "", areaId: "", type: "", state: "Started", date: "", description: "", address: "", normalizedAddress: "", province: "Santa Fe", municipality: "Granadero Baigorria", locality: "Granadero Baigorria", latitude: null, longitude: null, locationVerified: false };
 
 const IncidentFormPage = () => {
+  const today = getLocalToday();
   const { id, dni } = useParams();
+  const location = useLocation();
   const isEditing = Boolean(id);
-  const [values, setValues] = useState({ ...emptyValues, citizenDni: dni || "" });
+  const [values, setValues] = useState(() => ({ ...emptyValues, date: getLocalToday(), citizenDni: dni || "" }));
   const [options, setOptions] = useState({ citizens: [], operators: [], areas: [] });
   const [errors, setErrors] = useState({});
   const [isLoadingInitial, setIsLoadingInitial] = useState(true);
@@ -43,7 +45,7 @@ const IncidentFormPage = () => {
         const incident = response.incident;
         setValues({
           citizenDni: String(incident.citizenDni || incident.citizen?.dni || ""), operatorNLegajo: String(incident.operatorNLegajo || incident.operator?.nLegajo || ""), areaId: String(incident.areaId || incident.area?.id || ""),
-          type: incident.type || "", state: incident.state || "Started", date: String(incident.date || today).slice(0, 10), description: incident.description || "", address: incident.address || "", normalizedAddress: incident.normalizedAddress || "", province: incident.province || "Santa Fe", municipality: incident.municipality || "Granadero Baigorria", locality: incident.locality || "Granadero Baigorria", latitude: incident.latitude ?? null, longitude: incident.longitude ?? null, locationVerified: Boolean(incident.locationVerified),
+          type: incident.type || "", state: incident.state || "Started", date: String(incident.date || getLocalToday()).slice(0, 10), description: incident.description || "", address: incident.address || "", normalizedAddress: incident.normalizedAddress || "", province: incident.province || "Santa Fe", municipality: incident.municipality || "Granadero Baigorria", locality: incident.locality || "Granadero Baigorria", latitude: incident.latitude ?? null, longitude: incident.longitude ?? null, locationVerified: Boolean(incident.locationVerified),
         });
       }
     } catch (requestError) {
@@ -82,7 +84,7 @@ const IncidentFormPage = () => {
     const payload = { ...values, citizenDni: Number(values.citizenDni), operatorNLegajo: Number(values.operatorNLegajo), areaId: Number(values.areaId), date: new Date(`${values.date}T00:00:00`).toISOString() };
     try {
       const response = await execute((signal) => isEditing ? incidentService.update(id, payload, { signal }) : incidentService.create(payload, { signal }));
-      navigate(`/incidents/${response?.id || id || ""}`.replace(/\/$/, ""), { replace: true });
+      navigate(`/incidents/${response?.id || id || ""}`.replace(/\/$/, ""), { replace: true, state: location.state });
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
     }
@@ -92,7 +94,8 @@ const IncidentFormPage = () => {
   if (error && options.citizens.length === 0) return <ErrorState error={error} onRetry={loadInitialData} />;
 
   return (
-    <>
+    <div className="container py-4">
+      <div className="form-content-card">
       <PageHeader title={isEditing ? `Editar incidencia #${id}` : "Nueva incidencia"} />
       <FeedbackAlert error={error} onClose={clearError} />
       <Card className="content-card form-content-card"><Card.Body><Form onSubmit={handleSubmit} noValidate>
@@ -105,11 +108,12 @@ const IncidentFormPage = () => {
           <Col md={4}><Form.Group className="mb-3" controlId="incident-date"><Form.Label>Fecha</Form.Label><Form.Control type="date" name="date" max={today} value={values.date} onChange={handleChange} isInvalid={Boolean(errors.date)} disabled={isLoading} /><Form.Control.Feedback type="invalid">{errors.date}</Form.Control.Feedback></Form.Group></Col>
           <Col md={8}><Form.Group className="mb-3" controlId="incident-address"><Form.Label>Dirección</Form.Label><div className="d-flex gap-2"><Form.Control name="address" value={values.address} onChange={handleChange} isInvalid={Boolean(errors.address)} disabled={isLoading} /><Button type="button" variant="outline-primary" onClick={handleNormalizeAddress} disabled={isLoading}>Validar</Button></div>{errors.address && <div className="invalid-feedback d-block">{errors.address}</div>}</Form.Group></Col>
           <Col xs={12}>{locationMessage && <Alert variant={values.locationVerified ? "success" : "warning"}>{locationMessage}</Alert>}</Col>
-          <Col xs={12}><Form.Group className="mb-3" controlId="incident-description"><Form.Label>Descripción</Form.Label><Form.Control as="textarea" rows={5} name="description" value={values.description} onChange={handleChange} isInvalid={Boolean(errors.description)} disabled={isLoading} maxLength={1000} /><div className="d-flex justify-content-between"><Form.Control.Feedback type="invalid">{errors.description}</Form.Control.Feedback><small className="text-secondary ms-auto">{values.description.length}/1000</small></div></Form.Group></Col>
+          <Col xs={12}><Form.Group className="mb-3" controlId="incident-description"><Form.Label>Descripción</Form.Label><Form.Control className="incident-description-input" as="textarea" rows={5} name="description" value={values.description} onChange={handleChange} isInvalid={Boolean(errors.description)} disabled={isLoading} maxLength={1000} /><div className="d-flex justify-content-between"><Form.Control.Feedback type="invalid">{errors.description}</Form.Control.Feedback><small className="text-secondary ms-auto">{values.description.length}/1000</small></div></Form.Group></Col>
         </Row>
-        <div className="form-actions"><Button as={Link} to={isEditing ? `/incidents/${id}` : dni ? `/citizens/${dni}` : "/incidents"} variant="outline-secondary">Cancelar</Button><Button type="submit" disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar incidencia"}</Button></div>
+        <div className="form-actions"><Button as={Link} to={isEditing ? `/incidents/${id}` : dni ? `/citizens/${dni}` : "/incidents"} state={isEditing ? location.state : undefined} variant="outline-secondary">Cancelar</Button><Button type="submit" disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar incidencia"}</Button></div>
       </Form></Card.Body></Card>
-    </>
+      </div>
+    </div>
   );
 };
 

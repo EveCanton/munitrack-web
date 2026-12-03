@@ -76,7 +76,8 @@ const OperatorFormPage = () => {
   if (error && isEditing && !values.id) return <ErrorState error={error} onRetry={loadOperator} />;
 
   return (
-    <>
+    <div className="container py-4">
+      <div className="form-content-card">
       <PageHeader title={isEditing ? "Editar operador" : "Nuevo operador"} description="Solo se pueden administrar operadores Elite y Basic." />
       <FeedbackAlert error={error} onClose={clearError} />
       <Card className="content-card form-content-card"><Card.Body>
@@ -91,7 +92,8 @@ const OperatorFormPage = () => {
           <div className="form-actions"><Button as={Link} to="/operators" variant="outline-secondary">Cancelar</Button><Button type="submit" disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}</Button></div>
         </Form>
       </Card.Body></Card>
-    </>
+      </div>
+    </div>
   );
 };
 

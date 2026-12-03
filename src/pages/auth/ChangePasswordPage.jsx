@@ -36,8 +36,8 @@ const ChangePasswordPage = () => {
   };
 
   return (
-    <main className="login-page">
-      <Card className="login-card border-0 shadow-lg">
+    <main className="change-password-page">
+      <Card className="change-password-card border-0 shadow-lg">
         <Card.Body>
           <h1 className="h3">Cambiar contraseña temporal</h1>
           <p className="text-secondary">Antes de continuar, elegí una contraseña personal.</p>
@@ -60,7 +60,7 @@ const ChangePasswordPage = () => {
                 <Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback>
               </Form.Group>
             ))}
-            <Button className="w-100" type="submit" disabled={isLoading}>
+            <Button className="btn-muni-action w-100" type="submit" disabled={isLoading}>
               {isLoading ? "Guardando…" : "Guardar contraseña"}
             </Button>
           </Form>

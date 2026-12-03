@@ -19,6 +19,20 @@ body { min-height: 100vh; margin: 0; background: var(--muni-background); }
 button, input, select, textarea { font: inherit; }
 a { color: var(--muni-primary-dark); }
 .btn-primary { --bs-btn-bg: var(--muni-primary); --bs-btn-border-color: var(--muni-primary); --bs-btn-hover-bg: var(--muni-primary-dark); --bs-btn-hover-border-color: var(--muni-primary-dark); }
+.btn-muni-action {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #0db4a1;
+  --bs-btn-border-color: #0db4a1;
+  --bs-btn-hover-color: #0db4a1;
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #0db4a1;
+  --bs-btn-active-color: #0db4a1;
+  --bs-btn-active-bg: #fff;
+  --bs-btn-active-border-color: #0db4a1;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: #0db4a1;
+  --bs-btn-disabled-border-color: #0db4a1;
+}
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem; }
 .page-header h1 { margin: 0; font-size: clamp(1.6rem, 4vw, 2.25rem); font-weight: 750; }
 .page-header p { margin: 0.4rem 0 0; color: var(--muni-muted); }
@@ -43,5 +57,74 @@ a { color: var(--muni-primary-dark); }
 @media (max-width: 767px) {
   .page-header { flex-direction: column; }
   .page-actions, .page-actions > * { width: 100%; }
-  .table-actions { min-width: 170px; }
+  .mobile-records { overflow: visible; }
+  .mobile-records table, .mobile-records tbody, .mobile-records tr, .mobile-records td { display: block; width: 100%; }
+  .mobile-records thead { display: none; }
+  .mobile-records tbody tr { border: 1px solid var(--muni-border); border-radius: 0.6rem; overflow: hidden; margin-bottom: 1rem; }
+  .mobile-records tbody td { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.75rem; text-align: left; overflow-wrap: anywhere; }
+  .mobile-records tbody td[data-label]::before { content: attr(data-label); flex: 0 0 8rem; font-weight: 700; }
+  .mobile-records tbody td.table-actions, .mobile-records .table-actions { justify-content: flex-start; min-width: 0; }
+  .mobile-records td small { overflow-wrap: anywhere; }
+  .citizen-grid, .citizen-grid > div { min-width: 0; overflow-wrap: anywhere; }
+  .form-actions { flex-wrap: wrap; }
+}
+
+.btn.btn-muni-cancel {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #6c757d;
+  --bs-btn-border-color: #6c757d;
+  --bs-btn-hover-color: #6c757d;
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #6c757d;
+}
+
+.btn.btn-muni-danger {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #dc3545;
+  --bs-btn-border-color: #dc3545;
+  --bs-btn-hover-color: #dc3545;
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #dc3545;
+}
+
+/* Los botones de acción invierten sus colores al pasar el cursor. */
+.btn:is(.btn-outline-primary, .btn-primary):not(label):not(.btn-muni-action) { --action-color: #428bc4; }
+.btn:is(.btn-outline-secondary, .btn-secondary, .btn-light):not(label) { --action-color: #6c757d; }
+.btn:is(.btn-outline-danger, .btn-danger):not(label) { --action-color: #dc3545; }
+.btn:is(.btn-outline-warning, .btn-warning):not(label) { --action-color: #b36b00; }
+.btn:is(.btn-outline-success, .btn-success):not(label) { --action-color: #198754; }
+.btn:is(.btn-outline-primary, .btn-primary, .btn-outline-secondary, .btn-secondary, .btn-light, .btn-outline-danger, .btn-danger, .btn-outline-warning, .btn-warning, .btn-outline-success, .btn-success):not(label):not(.btn-muni-action) {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--action-color);
+  --bs-btn-border-color: var(--action-color);
+  --bs-btn-hover-color: var(--action-color);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: var(--action-color);
+  --bs-btn-active-color: var(--action-color);
+  --bs-btn-active-bg: #fff;
+  --bs-btn-active-border-color: var(--action-color);
+}
+
+.change-password-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--muni-primary);
+}
+.change-password-card { width: 100%; max-width: 480px; }
+.change-password-card .card-body { padding: clamp(1.5rem, 5vw, 3rem); }
+
+.citizen-incident-heading .badge { flex-shrink: 0; }
+
+.incident-detail-link { align-self: flex-start; transition: color 0.2s ease; }
+.incident-detail-link:hover { color: var(--muni-accent); }
+
+.incident-description-input { resize: none; }
+
+.list-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+
+@media (max-width: 380px) {
+  .mobile-records tbody td[data-label]::before { flex-basis: 100%; }
 }

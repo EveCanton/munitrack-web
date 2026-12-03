@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import ConfirmModal from "../../components/shared/ConfirmModal";
 import FeedbackAlert from "../../components/shared/FeedbackAlert";
 import PageHeader from "../../components/shared/PageHeader";
+import ListPagination from "../../components/shared/ListPagination";
+import { usePagination } from "../../hooks/usePagination";
 import { EmptyState, ErrorState, LoadingState } from "../../components/shared/PageState";
 import { useApiRequest } from "../../hooks/useApiRequest";
 import { citizenService } from "../../services/citizenService";
@@ -39,6 +41,8 @@ const CitizensPage = () => {
     );
   }, [citizens, search]);
 
+  const pagination = usePagination(filteredCitizens);
+
   const handleDelete = async () => {
     if (!citizenToDelete) return;
     try {
@@ -64,11 +68,11 @@ const CitizensPage = () => {
   };
 
   return (
-    <>
+    <div className="container py-4">
       <PageHeader
         title="Ciudadanos"
         description="Administrá las personas registradas y sus credenciales de acceso."
-        actions={<Button as={Link} to="/citizens/new">Nuevo ciudadano</Button>}
+        actions={<Button className="btn-muni-action" as={Link} to="/citizens/new"><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nuevo ciudadano</Button>}
       />
       <FeedbackAlert error={error} success={success} onClose={() => { clearError(); setSuccess(""); }} />
       {temporaryPassword && (
@@ -86,7 +90,7 @@ const CitizensPage = () => {
               aria-label="Buscar ciudadano"
               placeholder="Buscar por DNI, nombre o email"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => { setSearch(event.target.value); pagination.setPage(1); }}
             />
           </InputGroup>
 
@@ -97,19 +101,18 @@ const CitizensPage = () => {
           ) : filteredCitizens.length === 0 ? (
             <EmptyState message="No hay ciudadanos que coincidan con la búsqueda." />
           ) : (
-            <div className="table-responsive">
+            <div className="table-responsive mobile-records">
               <Table hover className="align-middle">
                 <thead><tr><th>DNI</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th className="text-end">Acciones</th></tr></thead>
                 <tbody>
-                  {filteredCitizens.map((citizen) => (
+                  {pagination.items.map((citizen) => (
                     <tr key={citizen.dni}>
-                      <td>{citizen.dni}</td>
-                      <td>{fullName(citizen)}</td>
-                      <td>{citizen.email}</td>
-                      <td>{citizen.phone}</td>
-                      <td className="table-actions">
+                      <td data-label="DNI">{citizen.dni}</td>
+                      <td data-label="Nombre">{fullName(citizen)}</td>
+                      <td data-label="Email">{citizen.email}</td>
+                      <td data-label="Teléfono">{citizen.phone}</td>
+                      <td data-label="Acciones" className="table-actions">
                         <Button as={Link} to={`/citizens/${citizen.dni}`} variant="outline-primary" size="sm">Ver</Button>
-                        <Button as={Link} to={`/citizens/${citizen.dni}/edit`} variant="outline-secondary" size="sm">Editar</Button>
                         <Button variant="outline-warning" size="sm" onClick={() => handleResetPassword(citizen.dni)}>Restablecer clave</Button>
                         <Button variant="outline-danger" size="sm" onClick={() => setCitizenToDelete(citizen)}>Dar de baja</Button>
                       </td>
@@ -119,6 +122,7 @@ const CitizensPage = () => {
               </Table>
             </div>
           )}
+          <ListPagination {...pagination} />
         </Card.Body>
       </Card>
       <ConfirmModal
@@ -130,7 +134,7 @@ const CitizensPage = () => {
         onCancel={() => setCitizenToDelete(null)}
         onConfirm={handleDelete}
       />
-    </>
+    </div>
   );
 };
 

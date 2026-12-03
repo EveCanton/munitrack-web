@@ -23,7 +23,8 @@ export const validateOperator = (values) => {
   if (!isValidDni(values.dni)) errors.dni = "El DNI debe tener 7 u 8 dígitos.";
   if (!isValidEmail(values.email)) errors.email = "Ingresá un email válido.";
   if (!isValidPhone(values.phone)) errors.phone = "El teléfono es obligatorio.";
-  if (!isValidLegajo(values.nLegajo)) errors.nLegajo = "El legajo debe ser numérico.";
+  if (!isRequired(values.nLegajo)) errors.nLegajo = "El legajo es obligatorio.";
+  else if (!isValidLegajo(values.nLegajo)) errors.nLegajo = "El legajo debe ser numérico.";
   if (!values.id && !isValidPassword(values.password)) {
     errors.password = "La contraseña debe tener al menos 8 caracteres.";
   }

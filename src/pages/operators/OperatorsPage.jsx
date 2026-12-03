@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import ConfirmModal from "../../components/shared/ConfirmModal";
 import FeedbackAlert from "../../components/shared/FeedbackAlert";
 import PageHeader from "../../components/shared/PageHeader";
+import ListPagination from "../../components/shared/ListPagination";
+import { usePagination } from "../../hooks/usePagination";
 import { EmptyState, ErrorState, LoadingState } from "../../components/shared/PageState";
 import { ROLES, ROLE_LABELS } from "../../constants/roles";
 import { useApiRequest } from "../../hooks/useApiRequest";
@@ -37,6 +39,8 @@ const OperatorsPage = () => {
     );
   }, [operators, search]);
 
+  const pagination = usePagination(filteredOperators);
+
   const handleDelete = async () => {
     if (!operatorToDelete || operatorToDelete.role === ROLES.SYS_ADMIN) return;
     try {
@@ -50,26 +54,26 @@ const OperatorsPage = () => {
   };
 
   return (
-    <>
-      <PageHeader title="Operadores" description="Administrá operadores elite y básicos. La cuenta SysAdmin está protegida." actions={<Button as={Link} to="/operators/new">Nuevo operador</Button>} />
+    <div className="container py-4">
+      <PageHeader title="Operadores" description="Administrá operadores elite y básicos. La cuenta SysAdmin está protegida." actions={<Button className="btn-muni-action" as={Link} to="/operators/new"><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nuevo operador</Button>} />
       <FeedbackAlert error={error} success={success} onClose={() => { clearError(); setSuccess(""); }} />
       <Card className="content-card">
         <Card.Body>
           <InputGroup className="mb-3">
             <InputGroup.Text><i className="bi bi-search" /></InputGroup.Text>
-            <Form.Control aria-label="Buscar operador" placeholder="Buscar por legajo, DNI, nombre o email" value={search} onChange={(event) => setSearch(event.target.value)} />
+            <Form.Control aria-label="Buscar operador" placeholder="Buscar por legajo, DNI, nombre o email" value={search} onChange={(event) => { setSearch(event.target.value); pagination.setPage(1); }} />
           </InputGroup>
           {isLoading && operators.length === 0 ? <LoadingState /> : error && operators.length === 0 ? <ErrorState error={error} onRetry={loadOperators} /> : filteredOperators.length === 0 ? <EmptyState message="No hay operadores que coincidan con la búsqueda." /> : (
-            <div className="table-responsive">
+            <div className="table-responsive mobile-records">
               <Table hover className="align-middle">
                 <thead><tr><th>Legajo</th><th>Nombre</th><th>DNI</th><th>Rol</th><th className="text-end">Acciones</th></tr></thead>
                 <tbody>
-                  {filteredOperators.map((operator) => {
+                  {pagination.items.map((operator) => {
                     const isProtected = operator.role === ROLES.SYS_ADMIN;
                     return (
                       <tr key={operator.nLegajo}>
-                        <td>{operator.nLegajo}</td><td>{fullName(operator)}</td><td>{operator.dni}</td><td>{ROLE_LABELS[operator.role] || operator.role}</td>
-                        <td className="table-actions">
+                        <td data-label="Legajo">{operator.nLegajo}</td><td data-label="Nombre">{fullName(operator)}</td><td data-label="DNI">{operator.dni}</td><td data-label="Rol">{ROLE_LABELS[operator.role] || operator.role}</td>
+                        <td data-label="Acciones" className="table-actions">
                           {isProtected ? <span className="text-secondary small"><i className="bi bi-lock-fill me-1" />Cuenta protegida</span> : <><Button as={Link} to={`/operators/${operator.nLegajo}/edit`} variant="outline-secondary" size="sm">Editar</Button><Button variant="outline-danger" size="sm" onClick={() => setOperatorToDelete(operator)}>Dar de baja</Button></>}
                         </td>
                       </tr>
@@ -79,10 +83,11 @@ const OperatorsPage = () => {
               </Table>
             </div>
           )}
+          <ListPagination {...pagination} />
         </Card.Body>
       </Card>
       <ConfirmModal show={Boolean(operatorToDelete)} title="Dar de baja al operador" message={`¿Confirmás la baja de ${fullName(operatorToDelete)}? No podrá asignarse a nuevas incidencias.`} confirmLabel="Dar de baja" isLoading={isLoading} onCancel={() => setOperatorToDelete(null)} onConfirm={handleDelete} />
-    </>
+    </div>
   );
 };
 

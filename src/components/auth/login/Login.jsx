@@ -1,0 +1,87 @@
+import { useRef, useState } from "react";
+import { Button, Form, FormGroup, ToggleButton, ToggleButtonGroup } from "react-bootstrap";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import FeedbackAlert from "../../shared/FeedbackAlert";
+import { ROLES } from "../../../constants/roles";
+import { useApiRequest } from "../../../hooks/useApiRequest";
+import { useAuth } from "../../../hooks/useAuth";
+import { isValidDni, isValidLegajo } from "../../../utils/validation";
+import "./Login.css";
+
+const Login = () => {
+  const [mode, setMode] = useState("operator");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [errors, setErrors] = useState({});
+  const identifierRef = useRef(null);
+  const { isAuthenticated, role, loginOperator, loginCitizen } = useAuth();
+  const { execute, isLoading, error, clearError } = useApiRequest();
+  const loginError = error?.status === 401 || (error?.status === 400 && error?.details?.errors)
+    ? { message: mode === "operator" ? "El legajo o la contraseña son incorrectos." : "El DNI o la contraseña son incorrectos." }
+    : error;
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  if (isAuthenticated) return <Navigate to={role === ROLES.CITIZEN ? "/my-incidents" : "/dashboard"} replace />;
+
+  const handleModeChange = (nextMode) => {
+    if (!nextMode) return;
+    setMode(nextMode); setIdentifier(""); setPassword(""); setErrors({}); clearError();
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    clearError();
+    const nextErrors = {};
+    if (mode === "operator" && !isValidLegajo(identifier)) nextErrors.identifier = "Ingresá un número de legajo válido.";
+    if (mode === "citizen" && !isValidDni(identifier)) nextErrors.identifier = "El DNI debe tener 7 u 8 dígitos.";
+    if (!password) nextErrors.password = "Ingresá tu contraseña.";
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) { identifierRef.current?.focus(); return; }
+
+    try {
+      const credentials = mode === "operator" ? { nLegajo: Number(identifier), password } : { dni: Number(identifier), password };
+      const session = await execute((signal) => mode === "operator"
+        ? loginOperator(credentials, remember, { signal })
+        : loginCitizen(credentials, remember, { signal }));
+      if (session.mustChangePassword) { navigate("/change-password", { replace: true }); return; }
+      navigate(location.state?.from?.pathname || (session.user.role === ROLES.CITIZEN ? "/my-incidents" : "/dashboard"), { replace: true });
+    } catch (requestError) { if (requestError.name === "AbortError") return; }
+  };
+
+  return (
+    <div className="login template d-flex justify-content-center align-items-center vh-100" id="login-page">
+      <div className="form_container p-5 rounded bg-white shadow-lg">
+        <h3 className="text-center">MuniTrack</h3>
+        <p className="text-center text-secondary">Gestión municipal de incidencias</p>
+        <ToggleButtonGroup type="radio" name="login-mode" value={mode} onChange={handleModeChange} className="d-flex mb-3">
+          <ToggleButton id="operator-mode" value="operator" variant="outline-primary">Personal municipal</ToggleButton>
+          <ToggleButton id="citizen-mode" value="citizen" variant="outline-primary">Ciudadano</ToggleButton>
+        </ToggleButtonGroup>
+        <FeedbackAlert error={loginError} onClose={clearError} />
+        <Form onSubmit={handleSubmit} noValidate>
+          <FormGroup className="mb-3">
+            <Form.Label>{mode === "operator" ? "N° de Legajo" : "DNI"}</Form.Label>
+            <Form.Control type="text" inputMode="numeric" autoComplete="username" maxLength={mode === "citizen" ? 8 : undefined} value={identifier}
+              onChange={(event) => { setIdentifier(mode === "citizen" ? event.target.value.replace(/\D/g, "").slice(0, 8) : event.target.value.replace(/\D/g, "")); setErrors((current) => ({ ...current, identifier: undefined })); }}
+              ref={identifierRef} isInvalid={Boolean(errors.identifier)} disabled={isLoading} />
+            <Form.Control.Feedback type="invalid">{errors.identifier}</Form.Control.Feedback>
+          </FormGroup>
+          <FormGroup className="mb-3">
+            <Form.Label>Contraseña</Form.Label>
+            <Form.Control type="password" autoComplete="current-password" value={password}
+              onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined })); }}
+              isInvalid={Boolean(errors.password)} disabled={isLoading} />
+            <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
+          </FormGroup>
+          <Form.Check className="mb-3" id="rememberSession" label="Recordarme" checked={remember} onChange={(event) => setRemember(event.target.checked)} disabled={isLoading} />
+          <div className="d-grid"><Button className="btn-muni-action" type="submit" disabled={isLoading}>{isLoading ? "Ingresando…" : "Ingresar"}</Button></div>
+          <p className="text-end mt-3 mb-0"><button className="ms-2" id="link-style" type="button" onClick={() => navigate("/forgot-password")}>Olvidé mi contraseña</button></p>
+        </Form>
+      </div>
+    </div>
+  );
+};
+
+export default Login;

@@ -1,0 +1,33 @@
+.bg-fondo {
+  background-image: url('/src/assets/fd8.png');
+}
+
+.form-screen {
+  min-height: calc(100vh - 56px);
+  overflow-y: auto;
+}
+
+.form-card {
+  max-width: 720px;
+  margin: 2rem 0;
+}
+
+.temporary-password {
+  display: block;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: #eef8f6;
+  color: #075e54;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .form-screen { background: center / cover url('/src/assets/fd8.png'); }
+  .form-screen > .col-4 { display: none !important; }
+  .form-screen > .col-8 { width: 100%; padding-inline: 1rem; }
+  .form-card { min-width: 0; margin: 1rem 0; }
+  .form-card form > .col-8 { width: 100%; }
+  .form-card form > .d-flex { flex-wrap: wrap; }
+}
+

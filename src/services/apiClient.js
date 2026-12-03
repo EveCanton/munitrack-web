@@ -34,7 +34,7 @@ const parseResponse = async (response) => {
   }
 
   const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) {
+  if (contentType.includes("application/json") || contentType.includes("+json")) {
     return response.json();
   }
 
@@ -49,6 +49,10 @@ const getErrorMessage = (status, body) => {
 
   if (body?.message) {
     return body.message;
+  }
+
+  if (body?.title === "One or more validation errors occurred.") {
+    return "Revisá los datos ingresados e intentá nuevamente.";
   }
 
   if (body?.title) {
