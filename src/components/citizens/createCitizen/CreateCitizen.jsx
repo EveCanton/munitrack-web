@@ -18,7 +18,7 @@ const CreateCitizen = () => {
   const { execute, isLoading, error, clearError } = useApiRequest();
 
   const handleChange = ({ target }) => {
-    const value = target.name === "dni" ? target.value.replace(/\D/g, "").slice(0, 8) : target.value;
+    const value = target.name === "dni" ? target.value.replace(/\D/g, "").slice(0, 8) : target.name === "phone" ? target.value.replace(/\D/g, "") : target.value;
     setFormData((current) => ({ ...current, [target.name]: value }));
     setErrors((current) => ({ ...current, [target.name]: undefined }));
   };
@@ -59,7 +59,7 @@ const CreateCitizen = () => {
               {fields.map(([name, label, type]) => (
                 <div className="mb-3" key={name}>
                   <label htmlFor={`citizen-${name}`} className="form-label">{label}</label>
-                  <input id={`citizen-${name}`} type={type} name={name} maxLength={name === "dni" ? 8 : undefined} inputMode={name === "dni" ? "numeric" : undefined} className={`form-control ${errors[name] ? "is-invalid" : ""}`} value={formData[name]} onChange={handleChange} disabled={isLoading} />
+                  <input id={`citizen-${name}`} type={type} name={name} maxLength={name === "dni" ? 8 : undefined} inputMode={["dni", "phone"].includes(name) ? "numeric" : undefined} className={`form-control ${errors[name] ? "is-invalid" : ""}`} value={formData[name]} onChange={handleChange} disabled={isLoading} />
                   {errors[name] && <div className="invalid-feedback">{errors[name]}</div>}
                 </div>
               ))}

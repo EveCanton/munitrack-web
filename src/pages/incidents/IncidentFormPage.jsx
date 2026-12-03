@@ -68,11 +68,12 @@ const IncidentFormPage = () => {
     try {
       const location = await execute((signal) => geographyService.normalizeAddress(values.address, { signal }));
       setValues((current) => ({ ...current, normalizedAddress: location.normalizedAddress || location.address || current.address, province: location.province || "Santa Fe", municipality: location.municipality || "Granadero Baigorria", locality: location.locality || "Granadero Baigorria", latitude: location.latitude ?? null, longitude: location.longitude ?? null, locationVerified: Boolean(location.locationVerified ?? true) }));
+      setErrors((current) => ({ ...current, address: undefined }));
       setLocationMessage("Dirección verificada correctamente.");
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
       setValues((current) => ({ ...current, locationVerified: false }));
-      setLocationMessage("No se pudo verificar la dirección. Podés guardar la incidencia con la dirección manual.");
+      setLocationMessage("No se pudo verificar la dirección. Intentá nuevamente antes de guardar.");
     }
   };
 

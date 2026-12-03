@@ -18,7 +18,7 @@ const CreateOperator = () => {
   const { execute, isLoading, error, clearError } = useApiRequest();
 
   const handleChange = ({ target }) => {
-    const value = ["dni", "nLegajo"].includes(target.name) ? target.value.replace(/\D/g, "") : target.value;
+    const value = ["dni", "nLegajo", "phone"].includes(target.name) ? target.value.replace(/\D/g, "") : target.value;
     setFormData((current) => ({ ...current, [target.name]: value }));
     setErrors((current) => ({ ...current, [target.name]: undefined }));
   };
@@ -61,7 +61,7 @@ const CreateOperator = () => {
               {fields.map(([name, label, type]) => (
                 <div className="mb-2" key={name}>
                   <label htmlFor={`operator-${name}`} className="form-label">{label}</label>
-                  <input id={`operator-${name}`} type={type} name={name} className={`form-control ${errors[name] ? "is-invalid" : ""}`} value={formData[name]} onChange={handleChange} disabled={isLoading} />
+                  <input id={`operator-${name}`} type={type} inputMode={name === "phone" ? "numeric" : undefined} name={name} className={`form-control ${errors[name] ? "is-invalid" : ""}`} value={formData[name]} onChange={handleChange} disabled={isLoading} />
                   {errors[name] && <div className="invalid-feedback">{errors[name]}</div>}
                 </div>
               ))}

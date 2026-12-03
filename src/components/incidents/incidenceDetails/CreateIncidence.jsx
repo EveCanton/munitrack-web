@@ -46,10 +46,12 @@ const CreateIncidence = () => {
     try {
       const location = await execute((signal) => geographyService.normalizeAddress(values.address, { signal }));
       setValues((current) => ({ ...current, normalizedAddress: location.normalizedAddress || location.address, province: location.province, municipality: location.municipality, locality: location.locality, latitude: location.latitude, longitude: location.longitude, locationVerified: true }));
+      setErrors((current) => ({ ...current, address: undefined }));
       setLocationMessage("Dirección verificada correctamente.");
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
-      setLocationMessage("No se pudo verificar. La incidencia puede guardarse con la dirección manual.");
+      setValues((current) => ({ ...current, locationVerified: false }));
+      setLocationMessage("No se pudo verificar la dirección. Intentá nuevamente antes de guardar.");
     }
   };
 

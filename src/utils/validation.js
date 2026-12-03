@@ -53,5 +53,6 @@ export const validateIncident = (values) => {
     errors.description = "La descripción debe tener entre 10 y 1000 caracteres.";
   }
   if (!isRequired(values.address)) errors.address = "La dirección es obligatoria.";
+  else if (!values.locationVerified) errors.address = "Validá la dirección antes de guardar la incidencia.";
   return errors;
 };
