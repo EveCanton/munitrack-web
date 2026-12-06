@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useState } from "react";
 import { Button, Form, Modal } from "react-bootstrap";
 import FeedbackAlert from "../../shared/FeedbackAlert";
@@ -10,22 +11,21 @@ const CitizenProfile = ({ citizen, onUpdated }) => {
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState(citizen);
   const [errors, setErrors] = useState({});
-  const [success, setSuccess] = useState("");
   const { execute, isLoading, error, clearError } = useApiRequest();
 
-  const handleShow = () => { setFormData(citizen); setErrors({}); setSuccess(""); clearError(); setShowModal(true); };
+  const handleShow = () => { setFormData(citizen); setErrors({}); clearError(); setShowModal(true); };
   const handleSave = async () => {
     const nextErrors = validateCitizen(formData); setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     try {
       const updated = await execute((signal) => citizenService.update(citizen.dni, { ...formData, dni: Number(citizen.dni) }, { signal }));
-      onUpdated(updated); setSuccess("Los datos fueron actualizados."); setShowModal(false);
+      onUpdated(updated); toast.success("Los datos del ciudadano fueron actualizados."); setShowModal(false);
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };
 
   return (
     <div className="container mt-2">
-      <FeedbackAlert error={!showModal ? error : null} success={success} onClose={() => { clearError(); setSuccess(""); }} />
+      <FeedbackAlert error={!showModal ? error : null} onClose={clearError} />
       <div className="card shadow-sm rounded bg-white p-3">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="mb-0">Datos del Ciudadano</h5>

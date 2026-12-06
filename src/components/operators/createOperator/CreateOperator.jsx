@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useState } from "react";
 import { Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
@@ -14,7 +15,6 @@ const CreateOperator = () => {
     name: "", lastName: "", dni: "", nLegajo: "", email: "", phone: "", role: "", password: "",
   });
   const [errors, setErrors] = useState({});
-  const [success, setSuccess] = useState("");
   const { execute, isLoading, error, clearError } = useApiRequest();
 
   const handleChange = ({ target }) => {
@@ -38,8 +38,8 @@ const CreateOperator = () => {
         email: formData.email.trim(),
         phone: formData.phone.trim(),
       }, { signal }));
-      setSuccess("Operador registrado correctamente.");
-      window.setTimeout(() => navigate("/operators", { replace: true }), 700);
+      toast.success("Operador registrado correctamente.");
+      navigate("/operators", { replace: true });
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };
 
@@ -55,7 +55,7 @@ const CreateOperator = () => {
       <div className="col-8 d-flex align-items-center justify-content-center">
         <div className="p-4 bg-white rounded shadow-lg w-100 form-card">
           <h2 className="text-center mb-3">Registrar Operador</h2>
-          <FeedbackAlert error={error} success={success} onClose={() => { clearError(); setSuccess(""); }} />
+          <FeedbackAlert error={error} onClose={clearError} />
           <form className="d-flex flex-column align-items-center" onSubmit={handleSubmit} noValidate>
             <div className="col-8">
               {fields.map(([name, label, type]) => (

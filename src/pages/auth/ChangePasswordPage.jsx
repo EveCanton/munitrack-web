@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { Button, Card, Form } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import FeedbackAlert from "../../components/shared/FeedbackAlert";
@@ -29,6 +30,7 @@ const ChangePasswordPage = () => {
         newPassword: values.newPassword,
       }, { signal }));
       markPasswordChanged();
+      toast.success("Tu contraseña fue actualizada correctamente.");
       navigate("/my-incidents", { replace: true });
     } catch (requestError) {
       if (requestError.name === "AbortError") return;

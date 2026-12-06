@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, Col, Form, Row } from "react-bootstrap";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -65,6 +66,7 @@ const OperatorFormPage = () => {
     };
     try {
       await execute((signal) => isEditing ? operatorService.update(legajo, payload, { signal }) : operatorService.create(payload, { signal }));
+      toast.success(isEditing ? "El operador fue actualizado correctamente." : "El operador fue registrado correctamente.");
       navigate("/operators", { replace: true });
     } catch (requestError) {
       if (requestError.name === "AbortError") return;

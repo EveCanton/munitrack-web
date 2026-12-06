@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
@@ -51,7 +52,7 @@ const CreateIncidence = () => {
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
       setValues((current) => ({ ...current, locationVerified: false }));
-      setLocationMessage("No se pudo verificar la dirección. Intentá nuevamente antes de guardar.");
+      setLocationMessage("");
     }
   };
 
@@ -61,6 +62,7 @@ const CreateIncidence = () => {
     if (Object.keys(nextErrors).length) return;
     try {
       const response = await execute((signal) => incidentService.create({ ...values, citizenDni: Number(dni), operatorNLegajo: Number(values.operatorNLegajo), areaId: Number(values.areaId), date: new Date(`${values.date}T00:00:00`).toISOString() }, { signal }));
+      toast.success("La incidencia fue creada correctamente.");
       navigate(`/incidents/${response.id}`, { replace: true });
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };

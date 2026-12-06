@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, Col, Form, Row } from "react-bootstrap";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -60,6 +61,7 @@ const CitizenFormPage = () => {
           ? citizenService.update(dni, payload, { signal })
           : citizenService.create(payload, { signal })
       );
+      toast.success(isEditing ? "El ciudadano fue actualizado correctamente." : "El ciudadano fue registrado correctamente.");
       navigate(`/citizens/${values.dni}`, { replace: true });
     } catch (requestError) {
       if (requestError.name === "AbortError") return;

@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Card, Form, InputGroup, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
@@ -15,7 +16,6 @@ const CitizensPage = () => {
   const [citizens, setCitizens] = useState([]);
   const [search, setSearch] = useState("");
   const [citizenToDelete, setCitizenToDelete] = useState(null);
-  const [success, setSuccess] = useState("");
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const { execute, isLoading, error, clearError } = useApiRequest();
 
@@ -49,7 +49,7 @@ const CitizensPage = () => {
       await execute((signal) => citizenService.remove(citizenToDelete.dni, { signal }));
       setCitizens((current) => current.filter((item) => item.dni !== citizenToDelete.dni));
       setCitizenToDelete(null);
-      setSuccess("El ciudadano fue dado de baja correctamente.");
+      toast.success("El ciudadano fue dado de baja correctamente.");
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
     }
@@ -57,11 +57,10 @@ const CitizensPage = () => {
 
   const handleResetPassword = async (dni) => {
     setTemporaryPassword("");
-    setSuccess("");
     try {
       const response = await execute((signal) => citizenService.resetPassword(dni, { signal }));
       setTemporaryPassword(response?.temporaryPassword || response?.password || "Generada correctamente");
-      setSuccess("Contraseña temporal generada. Se mostrará una única vez.");
+      toast.success("Contraseña temporal generada correctamente.");
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
     }
@@ -74,7 +73,7 @@ const CitizensPage = () => {
         description="Administrá las personas registradas y sus credenciales de acceso."
         actions={<Button className="btn-muni-action" as={Link} to="/citizens/new"><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nuevo ciudadano</Button>}
       />
-      <FeedbackAlert error={error} success={success} onClose={() => { clearError(); setSuccess(""); }} />
+      <FeedbackAlert error={citizens.length > 0 ? error : null} onClose={clearError} />
       {temporaryPassword && (
         <Card className="mb-3 border-success">
           <Card.Body>

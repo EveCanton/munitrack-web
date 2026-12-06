@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Card, Col, Form, Row, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
@@ -17,7 +18,6 @@ const IncidentsPage = () => {
   const [incidents, setIncidents] = useState([]);
   const [filters, setFilters] = useState({ search: "", state: "" });
   const [incidentToDelete, setIncidentToDelete] = useState(null);
-  const [success, setSuccess] = useState("");
   const { execute, isLoading, error, clearError } = useApiRequest();
 
   const loadIncidents = useCallback(async () => {
@@ -49,7 +49,7 @@ const IncidentsPage = () => {
       await execute((signal) => incidentService.remove(incidentToDelete.id, { signal }));
       setIncidents((current) => current.filter((item) => item.id !== incidentToDelete.id));
       setIncidentToDelete(null);
-      setSuccess("La incidencia fue dada de baja correctamente.");
+      toast.success("La incidencia fue dada de baja correctamente.");
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
     }
@@ -58,7 +58,7 @@ const IncidentsPage = () => {
   return (
     <div className="container py-4">
       <PageHeader title="Incidencias" description="Consultá, filtrá y actualizá las incidencias municipales." />
-      <FeedbackAlert error={error} success={success} onClose={() => { clearError(); setSuccess(""); }} />
+      <FeedbackAlert error={incidents.length > 0 ? error : null} onClose={clearError} />
       <Card className="content-card"><Card.Body>
         <Row className="g-3 mb-3">
           <Col md={8}><Form.Control aria-label="Buscar incidencias" placeholder="Buscar por ID, ciudadano, área o dirección" value={filters.search} onChange={(event) => { setFilters((current) => ({ ...current, search: event.target.value })); pagination.setPage(1); }} /></Col>

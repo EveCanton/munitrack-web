@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Card, Form, InputGroup, Table } from "react-bootstrap";
 import { Link } from "react-router-dom";
@@ -16,7 +17,6 @@ const OperatorsPage = () => {
   const [operators, setOperators] = useState([]);
   const [search, setSearch] = useState("");
   const [operatorToDelete, setOperatorToDelete] = useState(null);
-  const [success, setSuccess] = useState("");
   const { execute, isLoading, error, clearError } = useApiRequest();
 
   const loadOperators = useCallback(async () => {
@@ -47,7 +47,7 @@ const OperatorsPage = () => {
       await execute((signal) => operatorService.remove(operatorToDelete.nLegajo, { signal }));
       setOperators((current) => current.filter((item) => item.nLegajo !== operatorToDelete.nLegajo));
       setOperatorToDelete(null);
-      setSuccess("El operador fue dado de baja correctamente.");
+      toast.success("El operador fue dado de baja correctamente.");
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
     }
@@ -56,7 +56,7 @@ const OperatorsPage = () => {
   return (
     <div className="container py-4">
       <PageHeader title="Operadores" description="Administrá operadores elite y básicos. La cuenta SysAdmin está protegida." actions={<Button className="btn-muni-action" as={Link} to="/operators/new"><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nuevo operador</Button>} />
-      <FeedbackAlert error={error} success={success} onClose={() => { clearError(); setSuccess(""); }} />
+      <FeedbackAlert error={operators.length > 0 ? error : null} onClose={clearError} />
       <Card className="content-card">
         <Card.Body>
           <InputGroup className="mb-3">

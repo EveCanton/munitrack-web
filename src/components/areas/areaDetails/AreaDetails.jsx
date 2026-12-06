@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Form, Modal } from "react-bootstrap";
 import ConfirmModal from "../../shared/ConfirmModal";
@@ -23,7 +24,6 @@ const AreaDetails = () => {
   const [areaToDelete, setAreaToDelete] = useState(null);
   const [values, setValues] = useState(emptyArea);
   const [validationErrors, setValidationErrors] = useState({});
-  const [success, setSuccess] = useState("");
   const { execute, isLoading, error, clearError } = useApiRequest();
 
   const loadAreas = useCallback(async () => {
@@ -42,7 +42,7 @@ const AreaDetails = () => {
     if (Object.keys(nextErrors).length) return;
     try {
       await execute((signal) => editingArea ? areaService.update(editingArea.id, values, { signal }) : areaService.create(values, { signal }));
-      setShowForm(false); setSuccess(editingArea ? "El área fue actualizada." : "El área fue creada."); await loadAreas();
+      setShowForm(false); toast.success(editingArea ? "El área fue actualizada." : "El área fue creada."); await loadAreas();
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };
 
@@ -50,7 +50,7 @@ const AreaDetails = () => {
     if (!areaToDelete) return;
     try {
       await execute((signal) => areaService.remove(areaToDelete.id, { signal }));
-      setAreaToDelete(null); setSuccess("El área fue dada de baja."); await loadAreas();
+      setAreaToDelete(null); toast.success("El área fue dada de baja."); await loadAreas();
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };
 
@@ -61,7 +61,7 @@ const AreaDetails = () => {
         <Button className="btn-muni-action" onClick={openCreate}><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nueva área</Button>
       </div>
       <div className="container py-3 areas-slider-container">
-        <FeedbackAlert error={!showForm ? error : null} success={success} onClose={() => { clearError(); setSuccess(""); }} />
+        <FeedbackAlert error={!showForm && areas.length > 0 ? error : null} onClose={clearError} />
         {isLoading && areas.length === 0 ? <LoadingState /> : error && areas.length === 0 ? <ErrorState error={error} onRetry={loadAreas} /> : areas.length > 0 ? (
           <div className="areas-grid">
             {pagination.items.map((area, index) => (

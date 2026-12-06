@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { useState } from "react";
 import { Button, Modal } from "react-bootstrap";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -78,7 +79,7 @@ const CreateCitizen = () => {
           <p>Entregale esta contraseña temporal. Se muestra una sola vez:</p>
           <code className="temporary-password">{temporaryPassword}</code>
         </Modal.Body>
-        <Modal.Footer><Button onClick={() => navigate(`/citizens/${formData.dni}`, { replace: true })}>Continuar</Button></Modal.Footer>
+        <Modal.Footer><Button onClick={() => { toast.success("Ciudadano registrado correctamente."); navigate(`/citizens/${formData.dni}`, { replace: true }); }}>Continuar</Button></Modal.Footer>
       </Modal>
     </div>
   );

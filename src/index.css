@@ -128,3 +128,10 @@ a { color: var(--muni-primary-dark); }
 @media (max-width: 380px) {
   .mobile-records tbody td[data-label]::before { flex-basis: 100%; }
 }
+
+/* Notificaciones de operaciones */
+.Toastify { --toastify-color-success: #0db4a1; --toastify-color-progress-success: #0db4a1; }
+.Toastify__toast { border-radius: 0.75rem; font-family: inherit; box-shadow: 0 4px 16px rgba(32, 56, 85, 0.18); }
+@media (max-width: 480px) {
+  .Toastify__toast-container { width: auto; left: 0.75rem; right: 0.75rem; top: 0.75rem; padding: 0; }
+}
