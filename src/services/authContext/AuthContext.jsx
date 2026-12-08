@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { authService } from "../services/authService";
-import { AUTH_STORAGE_KEY, UNAUTHORIZED_EVENT } from "../services/apiClient";
+import { authService } from "../authService";
+import { AUTH_STORAGE_KEY, UNAUTHORIZED_EVENT } from "../apiClient";
 import { AuthContext } from "./AuthSessionContext";
 
 const decodeTokenPayload = (token) => {

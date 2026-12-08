@@ -4,7 +4,7 @@ import { Button, Card, Form } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import FeedbackAlert from "../../components/shared/FeedbackAlert";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../services/authContext/useAuth";
 import { authService } from "../../services/authService";
 import { isValidPassword } from "../../utils/validation";
 

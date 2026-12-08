@@ -1,7 +1,7 @@
 import { Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { ROLES } from "../../constants/roles";
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../services/authContext/useAuth";
 
 const ErrorPage = ({ code, title, message }) => {
   const navigate = useNavigate();
