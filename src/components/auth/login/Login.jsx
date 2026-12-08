@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import FeedbackAlert from "../../shared/FeedbackAlert";
 import { ROLES } from "../../../constants/roles";
 import { useApiRequest } from "../../../hooks/useApiRequest";
-import { useAuth } from "../../../hooks/useAuth";
+import { useAuth } from "../../../services/authContext/useAuth";
 import { isValidDni, isValidLegajo } from "../../../utils/validation";
 import "./Login.css";
 

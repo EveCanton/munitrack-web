@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { ROLES } from "../../constants/roles";
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../services/authContext/useAuth";
 
 const ProtectedRoute = ({ allowedRoles, allowPasswordChange = false }) => {
   const { isAuthenticated, role, session } = useAuth();

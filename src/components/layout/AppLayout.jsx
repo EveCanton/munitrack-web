@@ -1,7 +1,7 @@
 import { Button, Container, Nav, Navbar } from "react-bootstrap";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { OPERATOR_MANAGER_ROLES, ROLES, ROLE_LABELS } from "../../constants/roles";
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../services/authContext/useAuth";
 import "./AppLayout.css";
 
 const AppLayout = () => {
