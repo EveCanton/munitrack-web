@@ -13,7 +13,8 @@ const ForgotPassword = () => {
         <p className="mt-3">
           Contactá a la administración municipal para solicitar ayuda con tu acceso.
         </p>
-        <Button className="btn-muni-action mt-3" onClick={() => navigate("/login")}>
+        <Button className="btn-muni-action mt-3"
+                onClick={() => navigate("/login")}>
           Volver al inicio de sesión
         </Button>
       </div>

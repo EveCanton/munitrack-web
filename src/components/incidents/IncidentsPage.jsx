@@ -55,14 +55,26 @@ const IncidentsPage = () => {
     }
   };
 
+  const handleSearchChange = (event) => {
+    const value = event.target.value;
+    setFilters((current) => ({ ...current, search: value }));
+    pagination.setPage(1);
+  };
+
+  const handleStateChange = (event) => {
+    const value = event.target.value;
+    setFilters((current) => ({ ...current, state: value }));
+    pagination.setPage(1);
+  };
+
   return (
     <div className="container py-4">
       <PageHeader title="Incidencias" description="Consultá, filtrá y actualizá las incidencias municipales." />
       <FeedbackAlert error={incidents.length > 0 ? error : null} onClose={clearError} />
       <Card className="content-card"><Card.Body>
         <Row className="g-3 mb-3">
-          <Col md={8}><Form.Control aria-label="Buscar incidencias" placeholder="Buscar por ID, ciudadano, área o dirección" value={filters.search} onChange={(event) => { setFilters((current) => ({ ...current, search: event.target.value })); pagination.setPage(1); }} /></Col>
-          <Col md={4}><Form.Select aria-label="Filtrar por estado" value={filters.state} onChange={(event) => { setFilters((current) => ({ ...current, state: event.target.value })); pagination.setPage(1); }}><option value="">Todos los estados</option>{INCIDENT_STATES.map((state) => <option key={state.value} value={state.value}>{state.label}</option>)}</Form.Select></Col>
+          <Col md={8}><Form.Control aria-label="Buscar incidencias" placeholder="Buscar por ID, ciudadano, área o dirección" value={filters.search} onChange={handleSearchChange} /></Col>
+          <Col md={4}><Form.Select aria-label="Filtrar por estado" value={filters.state} onChange={handleStateChange}><option value="">Todos los estados</option>{INCIDENT_STATES.map((state) => <option key={state.value} value={state.value}>{state.label}</option>)}</Form.Select></Col>
         </Row>
         {isLoading && incidents.length === 0 ? <LoadingState /> : error && incidents.length === 0 ? <ErrorState error={error} onRetry={loadIncidents} /> : filteredIncidents.length === 0 ? <EmptyState message="No hay incidencias que coincidan con los filtros." /> : (
           <div className="table-responsive mobile-records"><Table hover className="align-middle"><thead><tr><th>ID</th><th>Fecha</th><th>Tipo</th><th>Ciudadano</th><th>Área</th><th>Estado</th><th className="text-end">Acciones</th></tr></thead><tbody>

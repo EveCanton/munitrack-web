@@ -46,8 +46,8 @@ const Login = () => {
   };
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
-    clearError();
+    event.preventDefault(); //previene que se dispare un evento automático
+    clearError(); //borra el error antes de validar
     const nextErrors = {};
     if (mode === "operator" && !isValidLegajo(identifier)) nextErrors.identifier = "Ingresá un número de legajo válido.";
     if (mode === "citizen" && !isValidDni(identifier)) nextErrors.identifier = "El DNI debe tener 7 u 8 dígitos.";

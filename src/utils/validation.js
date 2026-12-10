@@ -1,6 +1,6 @@
 export const isRequired = (value) => String(value ?? "").trim().length > 0;
 export const isValidDni = (value) => /^\d{7,8}$/.test(String(value).trim());
-export const isValidLegajo = (value) => /^\d+$/.test(String(value).trim());
+export const isValidLegajo = (value) => /^\d+$/.test(String(value).trim());  //legajo solo con números
 export const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim());
 export const isValidPhone = (value) => String(value ?? "").trim().length >= 6;
 export const isValidPassword = (value) => String(value ?? "").length >= 8;

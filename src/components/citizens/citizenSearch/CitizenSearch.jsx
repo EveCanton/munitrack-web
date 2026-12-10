@@ -53,6 +53,10 @@ const CitizenSearch = () => {
     navigate(citizen ? `/citizens/${dni}` : "/user-not-found", citizen ? undefined : { state: { dni } });
   };
 
+  const handleSearchChange = (event) => {
+    setSearch(event.target.value.replace(/\D/g, ""));
+  };
+
   return (
     <div className="citizen-search-page">
       <div className="container py-4">
@@ -60,7 +64,7 @@ const CitizenSearch = () => {
         <Card className="p-3 shadow-sm mb-3" style={{ borderRadius: "12px" }}>
           <Form className="mb-0" onSubmit={handleSubmit}>
             <InputGroup>
-              <Form.Control type="text" inputMode="numeric" required pattern="[0-9]{7,8}" maxLength={8} title="Ingresá un DNI de 7 u 8 dígitos" placeholder="Ingresar DNI..." onChange={(event) => setSearch(event.target.value.replace(/\D/g, ""))} value={search} aria-label="DNI del ciudadano" />
+              <Form.Control type="text" inputMode="numeric" required pattern="[0-9]{7,8}" maxLength={8} title="Ingresá un DNI de 7 u 8 dígitos" placeholder="Ingresar DNI..." onChange={handleSearchChange} value={search} aria-label="DNI del ciudadano" />
               <Button id="buttonEnter" className="btn-muni-action d-flex align-items-center gap-2" type="submit">
                 <i className="bi bi-search" aria-hidden="true" /> Consultar Ciudadano
               </Button>

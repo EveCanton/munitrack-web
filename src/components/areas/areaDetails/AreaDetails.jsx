@@ -36,6 +36,14 @@ const AreaDetails = () => {
   const openCreate = () => { setEditingArea(null); setValues(emptyArea); setValidationErrors({}); clearError(); setShowForm(true); };
   const openEdit = (area) => { setEditingArea(area); setValues({ name: area.name || "", description: area.description || "" }); setValidationErrors({}); clearError(); setShowForm(true); };
 
+  const handleNameChange = (event) => {
+    setValues((current) => ({ ...current, name: event.target.value }));
+  };
+
+  const handleDescriptionChange = (event) => {
+    setValues((current) => ({ ...current, description: event.target.value }));
+  };
+
   const handleSave = async (event) => {
     event.preventDefault();
     const nextErrors = validateArea(values); setValidationErrors(nextErrors);
@@ -58,7 +66,8 @@ const AreaDetails = () => {
     <div className="areas-page">
       <div className="container areas-header pt-4">
         <h1 className="areas-title">Áreas</h1>
-        <Button className="btn-muni-action" onClick={openCreate}><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nueva área</Button>
+        <Button className="btn-muni-action" 
+                onClick={openCreate}><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nueva área</Button>
       </div>
       <div className="container py-3 areas-slider-container">
         <FeedbackAlert error={!showForm && areas.length > 0 ? error : null} onClose={clearError} />
@@ -74,8 +83,11 @@ const AreaDetails = () => {
                     <h5 className="card-title">{area.name}</h5>
                     <p className="card-text">{area.description || "Sin descripción."}</p>
                     <div className="card-buttons">
-                      <button className="btn-action edit" type="button" onClick={() => openEdit(area)}><i className="bi bi-pencil-square" /> Editar</button>
-                      <button className="btn-action delete" type="button" onClick={() => setAreaToDelete(area)}><i className="bi bi-trash" /> Eliminar</button>
+                      <button className="btn-action edit"
+                              type="button" onClick={() => openEdit(area)}><i className="bi bi-pencil-square" /> Editar</button>
+                      <button className="btn-action delete"
+                              type="button"
+                              onClick={() => setAreaToDelete(area)}><i className="bi bi-trash" /> Eliminar</button>
                     </div>
                   </div>
                 </div>
@@ -86,18 +98,44 @@ const AreaDetails = () => {
         <ListPagination {...pagination} />
       </div>
 
-      <Modal show={showForm} onHide={() => setShowForm(false)} centered>
+      <Modal show={showForm}
+              onHide={() => setShowForm(false)} centered>
         <Form onSubmit={handleSave} noValidate>
           <Modal.Header closeButton><Modal.Title>{editingArea ? "Editar área" : "Nueva área"}</Modal.Title></Modal.Header>
           <Modal.Body>
             <FeedbackAlert error={error} onClose={clearError} />
-            <Form.Group className="mb-3"><Form.Label>Nombre</Form.Label><Form.Control value={values.name} onChange={(event) => setValues((current) => ({ ...current, name: event.target.value }))} isInvalid={Boolean(validationErrors.name)} disabled={isLoading} /><Form.Control.Feedback type="invalid">{validationErrors.name}</Form.Control.Feedback></Form.Group>
-            <Form.Group><Form.Label>Descripción</Form.Label><Form.Control className="area-description-input" as="textarea" rows={4} value={values.description} onChange={(event) => setValues((current) => ({ ...current, description: event.target.value }))} disabled={isLoading} /></Form.Group>
+
+            <Form.Group className="mb-3">
+              <Form.Label>Nombre</Form.Label>
+              <Form.Control value={values.name}
+                            onChange={handleNameChange}
+                            isInvalid={Boolean(validationErrors.name)}
+                            disabled={isLoading} /><Form.Control.Feedback type="invalid">{validationErrors.name}
+              </Form.Control.Feedback>
+            </Form.Group>
+
+            <Form.Group>
+              <Form.Label>Descripción</Form.Label>
+              <Form.Control className="area-description-input"
+                            as="textarea"
+                            rows={4}
+                            value={values.description}
+                            onChange={handleDescriptionChange}
+                            disabled={isLoading} />
+            </Form.Group>
           </Modal.Body>
           <Modal.Footer><Button variant="outline-secondary" onClick={() => setShowForm(false)} disabled={isLoading}>Cancelar</Button><Button type="submit" disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}</Button></Modal.Footer>
         </Form>
       </Modal>
-      <ConfirmModal show={Boolean(areaToDelete)} title="Dar de baja el área" message={`¿Confirmás la baja de “${areaToDelete?.name}”?`} confirmLabel="Dar de baja" cancelButtonClass="btn-muni-cancel" confirmButtonClass="btn-muni-danger" isLoading={isLoading} onCancel={() => setAreaToDelete(null)} onConfirm={handleDelete} />
+      <ConfirmModal show={Boolean(areaToDelete)}
+                    title="Dar de baja el área"
+                    message={`¿Confirmás la baja de “${areaToDelete?.name}”?`}
+                    confirmLabel="Dar de baja"
+                    cancelButtonClass="btn-muni-cancel"
+                    confirmButtonClass="btn-muni-danger"
+                    isLoading={isLoading}
+                    onCancel={() => setAreaToDelete(null)}
+                    onConfirm={handleDelete} />
     </div>
   );
 };
