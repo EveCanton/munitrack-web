@@ -30,6 +30,21 @@ const Login = () => {
     setMode(nextMode); setIdentifier(""); setPassword(""); setErrors({}); clearError();
   };
 
+  const handleIdentifierChange = (event) => {
+    const value = event.target.value.replace(/\D/g, "");
+    setIdentifier(mode === "citizen" ? value.slice(0, 8) : value);
+    setErrors((current) => ({ ...current, identifier: undefined }));
+  };
+
+  const handlePasswordChange = (event) => {
+    setPassword(event.target.value);
+    setErrors((current) => ({ ...current, password: undefined }));
+  };
+
+  const handleRememberChange = (event) => {
+    setRemember(event.target.checked);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     clearError();
@@ -55,29 +70,64 @@ const Login = () => {
       <div className="form_container p-5 rounded bg-white shadow-lg">
         <h3 className="text-center">MuniTrack</h3>
         <p className="text-center text-secondary">Gestión municipal de incidencias</p>
-        <ToggleButtonGroup type="radio" name="login-mode" value={mode} onChange={handleModeChange} className="d-flex mb-3">
+
+        <ToggleButtonGroup type="radio"
+                           name="login-mode"
+                           value={mode}
+                           onChange={handleModeChange}
+                           className="d-flex mb-3">
           <ToggleButton id="operator-mode" value="operator" variant="outline-primary">Personal municipal</ToggleButton>
           <ToggleButton id="citizen-mode" value="citizen" variant="outline-primary">Ciudadano</ToggleButton>
         </ToggleButtonGroup>
+
         <FeedbackAlert error={loginError} onClose={clearError} />
-        <Form onSubmit={handleSubmit} noValidate>
+
+          {/* noValidate:  no hacer validaciones automáticas */}
+        <Form onSubmit={handleSubmit} noValidate> 
+
           <FormGroup className="mb-3">
             <Form.Label>{mode === "operator" ? "N° de Legajo" : "DNI"}</Form.Label>
-            <Form.Control type="text" inputMode="numeric" autoComplete="username" maxLength={mode === "citizen" ? 8 : undefined} value={identifier}
-              onChange={(event) => { setIdentifier(mode === "citizen" ? event.target.value.replace(/\D/g, "").slice(0, 8) : event.target.value.replace(/\D/g, "")); setErrors((current) => ({ ...current, identifier: undefined })); }}
-              ref={identifierRef} isInvalid={Boolean(errors.identifier)} disabled={isLoading} />
+            <Form.Control type="text" 
+                          inputMode="numeric"
+                          autoComplete="username"               
+                          maxLength={mode === "citizen" ? 8 : undefined}
+                          value={identifier}
+                          onChange={handleIdentifierChange}
+                          ref={identifierRef}
+                          isInvalid={Boolean(errors.identifier)}
+                          disabled={isLoading} />
             <Form.Control.Feedback type="invalid">{errors.identifier}</Form.Control.Feedback>
           </FormGroup>
+
           <FormGroup className="mb-3">
             <Form.Label>Contraseña</Form.Label>
-            <Form.Control type="password" autoComplete="current-password" value={password}
-              onChange={(event) => { setPassword(event.target.value); setErrors((current) => ({ ...current, password: undefined })); }}
-              isInvalid={Boolean(errors.password)} disabled={isLoading} />
+            <Form.Control type="password"
+                          autoComplete="current-password"
+                          value={password}
+                          onChange={handlePasswordChange}
+                          isInvalid={Boolean(errors.password)}
+                          disabled={isLoading} />
             <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
           </FormGroup>
-          <Form.Check className="mb-3" id="rememberSession" label="Recordarme" checked={remember} onChange={(event) => setRemember(event.target.checked)} disabled={isLoading} />
-          <div className="d-grid"><Button className="btn-muni-action" type="submit" disabled={isLoading}>{isLoading ? "Ingresando…" : "Ingresar"}</Button></div>
-          <p className="text-end mt-3 mb-0"><button className="ms-2" id="link-style" type="button" onClick={() => navigate("/forgot-password")}>Olvidé mi contraseña</button></p>
+
+          <Form.Check className="mb-3"
+                      id="rememberSession"
+                      label="Recordarme"
+                      checked={remember}
+                      onChange={handleRememberChange}
+                      disabled={isLoading} />
+          
+          <div className="d-grid">
+            <Button className="btn-muni-action"
+                    type="submit"
+                    disabled={isLoading}>{isLoading ? "Ingresando…" : "Ingresar"}</Button>
+          </div>
+          <p className="text-end mt-3 mb-0">
+            <button className="ms-2"
+                    id="link-style"
+                    type="button"
+                    onClick={() => navigate("/forgot-password")}>Olvidé mi contraseña</button>
+          </p>
         </Form>
       </div>
     </div>

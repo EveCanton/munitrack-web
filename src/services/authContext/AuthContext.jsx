@@ -5,13 +5,13 @@ import { AuthContext } from "./AuthSessionContext";
 
 const decodeTokenPayload = (token) => {
   try {
-    const payload = token.split(".")[1];
+    const payload = token.split(".")[1]; //toma del token
     const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
     return JSON.parse(window.atob(normalized));
   } catch {
     return {};
   }
-};
+}; //obtenemos las claims
 
 const normalizeSession = (response, remember) => {
   const accessToken = response?.accessToken || response?.token;
@@ -41,6 +41,19 @@ const normalizeSession = (response, remember) => {
   };
 };
 
+//ejemplo: {
+//     "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5MDAwMDEiLCJnaXZlbl9uYW1lIjoiQWRtaW4iLCJmYW1pbHlfbmFtZSI6Ik11bmlUcmFjayIsInJvbGUiOiJTeXNBZG1pbiIsImp0aSI6ImE5ZTg0NjNhLTI2MDAtNGJkYi04ODBhLTRlNWYwN2NiMDQ4YSIsIm5iZiI6MTc5Njg1MDkyNSwiZXhwIjoxNzk2ODU0NTI1LCJpc3MiOiJNdW5pVHJhY2suQVBJIiwiYXVkIjoiTXVuaVRyYWNrLldlYiJ9.q2GtALPBVPN3kpvwmxpdDTwHRtV_qlJYK27MdeqaN84",
+//     "expiresAt": "2026-12-09T22:15:25.9215471Z",
+//     "mustChangePassword": false,
+//     "user": {
+//         "id": "900001",
+//         "displayName": "Admin MuniTrack",
+//         "role": "SysAdmin"
+//     }
+// }
+
+//saca todos los datos de la response y del token
+
 const readInitialSession = () => {
   const raw =
     window.localStorage.getItem(AUTH_STORAGE_KEY) ||
@@ -63,8 +76,10 @@ const readInitialSession = () => {
   }
 };
 
+//busca si hay alguna sesión iniciada
+
 export const AuthProvider = ({ children }) => {
-  const [session, setSession] = useState(readInitialSession);
+  const [session, setSession] = useState(readInitialSession); //si hay guardada la usa sino arranca en null
 
   const persistSession = useCallback((nextSession) => {
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
