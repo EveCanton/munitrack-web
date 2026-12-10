@@ -66,6 +66,11 @@ const CitizensPage = () => {
     }
   };
 
+  const handleSearchChange = (event) => {
+    setSearch(event.target.value);
+    pagination.setPage(1);
+  };
+
   return (
     <div className="container py-4">
       <PageHeader
@@ -89,7 +94,7 @@ const CitizensPage = () => {
               aria-label="Buscar ciudadano"
               placeholder="Buscar por DNI, nombre o email"
               value={search}
-              onChange={(event) => { setSearch(event.target.value); pagination.setPage(1); }}
+              onChange={handleSearchChange}
             />
           </InputGroup>
 

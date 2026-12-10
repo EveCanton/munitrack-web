@@ -53,6 +53,11 @@ const OperatorsPage = () => {
     }
   };
 
+  const handleSearchChange = (event) => {
+    setSearch(event.target.value);
+    pagination.setPage(1);
+  };
+
   return (
     <div className="container py-4">
       <PageHeader title="Operadores" description="Administrá operadores elite y básicos. La cuenta SysAdmin está protegida." actions={<Button className="btn-muni-action" as={Link} to="/operators/new"><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nuevo operador</Button>} />
@@ -61,7 +66,7 @@ const OperatorsPage = () => {
         <Card.Body>
           <InputGroup className="mb-3">
             <InputGroup.Text><i className="bi bi-search" /></InputGroup.Text>
-            <Form.Control aria-label="Buscar operador" placeholder="Buscar por legajo, DNI, nombre o email" value={search} onChange={(event) => { setSearch(event.target.value); pagination.setPage(1); }} />
+            <Form.Control aria-label="Buscar operador" placeholder="Buscar por legajo, DNI, nombre o email" value={search} onChange={handleSearchChange} />
           </InputGroup>
           {isLoading && operators.length === 0 ? <LoadingState /> : error && operators.length === 0 ? <ErrorState error={error} onRetry={loadOperators} /> : filteredOperators.length === 0 ? <EmptyState message="No hay operadores que coincidan con la búsqueda." /> : (
             <div className="table-responsive mobile-records">

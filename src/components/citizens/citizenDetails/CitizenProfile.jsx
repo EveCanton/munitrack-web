@@ -23,6 +23,11 @@ const CitizenProfile = ({ citizen, onUpdated }) => {
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };
 
+  const handleFieldChange = (event) => {
+    const { name, value } = event.target;
+    setFormData((current) => ({ ...current, [name]: value }));
+  };
+
   return (
     <div className="container mt-2">
       <FeedbackAlert error={!showModal ? error : null} onClose={clearError} />
@@ -51,7 +56,7 @@ const CitizenProfile = ({ citizen, onUpdated }) => {
           <FeedbackAlert error={error} onClose={clearError} />
           <Form noValidate>
             {[["name", "Nombre", "text"], ["lastName", "Apellido", "text"], ["email", "Correo Electrónico", "email"], ["phone", "Celular", "text"], ["address", "Dirección", "text"]].map(([name, label, type]) => (
-              <Form.Group className="mb-3" key={name}><Form.Label>{label}</Form.Label><Form.Control type={type} value={formData[name] || ""} onChange={(event) => setFormData((current) => ({ ...current, [name]: event.target.value }))} isInvalid={Boolean(errors[name])} disabled={isLoading} /><Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback></Form.Group>
+              <Form.Group className="mb-3" key={name}><Form.Label>{label}</Form.Label><Form.Control type={type} name={name} value={formData[name] || ""} onChange={handleFieldChange} isInvalid={Boolean(errors[name])} disabled={isLoading} /><Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback></Form.Group>
             ))}
             <Form.Group><Form.Label>DNI</Form.Label><Form.Control value={citizen.dni} disabled /></Form.Group>
           </Form>

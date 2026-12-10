@@ -15,6 +15,11 @@ const ChangePasswordPage = () => {
   const { execute, isLoading, error, clearError } = useApiRequest();
   const navigate = useNavigate();
 
+  const handlePasswordChange = (event) => {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = {};
@@ -54,16 +59,18 @@ const ChangePasswordPage = () => {
                 <Form.Label>{label}</Form.Label>
                 <Form.Control
                   type="password"
+                  name={name}
                   value={values[name]}
-                  onChange={(event) => setValues((current) => ({ ...current, [name]: event.target.value }))}
+                  onChange={handlePasswordChange}
                   isInvalid={Boolean(errors[name])}
                   disabled={isLoading}
                 />
                 <Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback>
               </Form.Group>
             ))}
-            <Button className="btn-muni-action w-100" type="submit" disabled={isLoading}>
-              {isLoading ? "Guardando…" : "Guardar contraseña"}
+            <Button className="btn-muni-action w-100" type="submit"
+                    disabled={isLoading}>
+                    {isLoading ? "Guardando…" : "Guardar contraseña"}
             </Button>
           </Form>
         </Card.Body>
