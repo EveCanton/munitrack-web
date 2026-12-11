@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, Card, Col, Form, Row } from "react-bootstrap";
@@ -7,11 +8,6 @@ import PageHeader from "../../components/shared/PageHeader";
 import { ErrorState, LoadingState } from "../../components/shared/PageState";
 import { INCIDENT_STATES, INCIDENT_TYPES } from "../../constants/incidents";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { areaService } from "../../services/areaService";
-import { citizenService } from "../../services/citizenService";
-import { geographyService } from "../../services/geographyService";
-import { incidentService } from "../../services/incidentService";
-import { operatorService } from "../../services/operatorService";
 import { asList, fullName } from "../../utils/data";
 import { getLocalToday } from "../../utils/date";
 import { validateIncident } from "../../utils/validation";
@@ -36,8 +32,44 @@ const IncidentFormPage = () => {
     try {
       const response = await execute(async (signal) => {
         const [citizens, operators, areas, incident] = await Promise.all([
-          citizenService.getAll({ signal }), operatorService.getAll({ signal }), areaService.getAll({ signal }),
-          isEditing ? incidentService.getById(id, { signal }) : Promise.resolve(null),
+          fetch(`${API_URL}/api/citizens`, {
+            method: "GET",
+            headers: getApiHeaders(),
+            signal,
+          }).then(async (res) => {
+            const data = res.status === 204 ? null : await (
+              res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+            );
+            return checkApiResponse(res, data === "" ? null : data);
+          }), fetch(`${API_URL}/api/operators`, {
+            method: "GET",
+            headers: getApiHeaders(),
+            signal,
+          }).then(async (res) => {
+            const data = res.status === 204 ? null : await (
+              res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+            );
+            return checkApiResponse(res, data === "" ? null : data);
+          }), fetch(`${API_URL}/api/areas`, {
+            method: "GET",
+            headers: getApiHeaders(),
+            signal,
+          }).then(async (res) => {
+            const data = res.status === 204 ? null : await (
+              res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+            );
+            return checkApiResponse(res, data === "" ? null : data);
+          }),
+          isEditing ? fetch(`${API_URL}/api/incidents/${encodeURIComponent(id)}`, {
+            method: "GET",
+            headers: getApiHeaders(),
+            signal,
+          }).then(async (res) => {
+            const data = res.status === 204 ? null : await (
+              res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+            );
+            return checkApiResponse(res, data === "" ? null : data);
+          }) : Promise.resolve(null),
         ]);
         return { citizens, operators, areas, incident };
       });
@@ -67,7 +99,16 @@ const IncidentFormPage = () => {
   const handleNormalizeAddress = async () => {
     if (!values.address.trim()) { setErrors((current) => ({ ...current, address: "Ingresá una dirección antes de validarla." })); return; }
     try {
-      const location = await execute((signal) => geographyService.normalizeAddress(values.address, { signal }));
+      const location = await execute((signal) => fetch(`${API_URL}/api/geography/normalize-address?${new URLSearchParams({ address: values.address })}`, {
+        method: "GET",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setValues((current) => ({ ...current, normalizedAddress: location.normalizedAddress || location.address || current.address, province: location.province || "Santa Fe", municipality: location.municipality || "Granadero Baigorria", locality: location.locality || "Granadero Baigorria", latitude: location.latitude ?? null, longitude: location.longitude ?? null, locationVerified: Boolean(location.locationVerified ?? true) }));
       setErrors((current) => ({ ...current, address: undefined }));
       setLocationMessage("Dirección verificada correctamente.");
@@ -85,7 +126,27 @@ const IncidentFormPage = () => {
     if (Object.keys(nextErrors).length) return;
     const payload = { ...values, citizenDni: Number(values.citizenDni), operatorNLegajo: Number(values.operatorNLegajo), areaId: Number(values.areaId), date: new Date(`${values.date}T00:00:00`).toISOString() };
     try {
-      const response = await execute((signal) => isEditing ? incidentService.update(id, payload, { signal }) : incidentService.create(payload, { signal }));
+      const response = await execute((signal) => isEditing ? fetch(`${API_URL}/api/incidents/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        headers: getApiHeaders(),
+        body: JSON.stringify(payload),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }) : fetch(`${API_URL}/api/incidents`, {
+        method: "POST",
+        headers: getApiHeaders(),
+        body: JSON.stringify(payload),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       toast.success(isEditing ? "La incidencia fue actualizada correctamente." : "La incidencia fue creada correctamente.");
       navigate(`/incidents/${response?.id || id || ""}`.replace(/\/$/, ""), { replace: true, state: location.state });
     } catch (requestError) {

@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { Button, Card, Form } from "react-bootstrap";
@@ -5,7 +6,6 @@ import { useNavigate } from "react-router-dom";
 import FeedbackAlert from "../../components/shared/FeedbackAlert";
 import { useApiRequest } from "../../hooks/useApiRequest";
 import { useAuth } from "../../services/authContext/useAuth";
-import { authService } from "../../services/authService";
 import { isValidPassword } from "../../utils/validation";
 
 const ChangePasswordPage = () => {
@@ -30,10 +30,20 @@ const ChangePasswordPage = () => {
     if (Object.keys(nextErrors).length) return;
 
     try {
-      await execute((signal) => authService.changeCitizenPassword({
+      await execute((signal) => fetch(`${API_URL}/api/auth/citizens/change-password`, {
+        method: "POST",
+        headers: getApiHeaders(),
+        body: JSON.stringify({
         currentPassword: values.currentPassword,
         newPassword: values.newPassword,
-      }, { signal }));
+      }),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       markPasswordChanged();
       toast.success("Tu contraseña fue actualizada correctamente.");
       navigate("/my-incidents", { replace: true });

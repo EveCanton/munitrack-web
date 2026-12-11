@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { toast } from "react-toastify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Card, Form, InputGroup, Table } from "react-bootstrap";
@@ -10,7 +11,6 @@ import { usePagination } from "../../hooks/usePagination";
 import { EmptyState, ErrorState, LoadingState } from "../../components/shared/PageState";
 import { ROLES, ROLE_LABELS } from "../../constants/roles";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { operatorService } from "../../services/operatorService";
 import { asList, fullName } from "../../utils/data";
 
 const OperatorsPage = () => {
@@ -21,7 +21,16 @@ const OperatorsPage = () => {
 
   const loadOperators = useCallback(async () => {
     try {
-      const response = await execute((signal) => operatorService.getAll({ signal }));
+      const response = await execute((signal) => fetch(`${API_URL}/api/operators`, {
+        method: "GET",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setOperators(asList(response));
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
@@ -44,7 +53,16 @@ const OperatorsPage = () => {
   const handleDelete = async () => {
     if (!operatorToDelete || operatorToDelete.role === ROLES.SYS_ADMIN) return;
     try {
-      await execute((signal) => operatorService.remove(operatorToDelete.nLegajo, { signal }));
+      await execute((signal) => fetch(`${API_URL}/api/operators/${encodeURIComponent(operatorToDelete.nLegajo)}`, {
+        method: "DELETE",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setOperators((current) => current.filter((item) => item.nLegajo !== operatorToDelete.nLegajo));
       setOperatorToDelete(null);
       toast.success("El operador fue dado de baja correctamente.");

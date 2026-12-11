@@ -1,10 +1,10 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../../services/apiClient";
 import { toast } from "react-toastify";
 import { useState } from "react";
 import { Button, Modal } from "react-bootstrap";
 import { useLocation, useNavigate } from "react-router-dom";
 import FeedbackAlert from "../../shared/FeedbackAlert";
 import { useApiRequest } from "../../../hooks/useApiRequest";
-import { citizenService } from "../../../services/citizenService";
 import { validateCitizen } from "../../../utils/validation";
 import "./CreateCitizen.css";
 
@@ -30,7 +30,10 @@ const CreateCitizen = () => {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     try {
-      const response = await execute((signal) => citizenService.create({
+      const response = await execute((signal) => fetch(`${API_URL}/api/citizens`, {
+        method: "POST",
+        headers: getApiHeaders(),
+        body: JSON.stringify({
         ...formData,
         dni: Number(formData.dni),
         name: formData.name.trim(),
@@ -38,7 +41,14 @@ const CreateCitizen = () => {
         email: formData.email.trim(),
         address: formData.address.trim(),
         phone: formData.phone.trim(),
-      }, { signal }));
+      }),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setTemporaryPassword(response?.temporaryPassword || "Generada correctamente");
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };

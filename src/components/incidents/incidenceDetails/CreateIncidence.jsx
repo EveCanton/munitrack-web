@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../../services/apiClient";
 import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button } from "react-bootstrap";
@@ -5,10 +6,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import FeedbackAlert from "../../shared/FeedbackAlert";
 import { INCIDENT_STATES, INCIDENT_TYPES } from "../../../constants/incidents";
 import { useApiRequest } from "../../../hooks/useApiRequest";
-import { areaService } from "../../../services/areaService";
-import { geographyService } from "../../../services/geographyService";
-import { incidentService } from "../../../services/incidentService";
-import { operatorService } from "../../../services/operatorService";
 import { asList, fullName } from "../../../utils/data";
 import { getLocalToday } from "../../../utils/date";
 import { validateIncident } from "../../../utils/validation";
@@ -27,7 +24,25 @@ const CreateIncidence = () => {
   const loadOptions = useCallback(async () => {
     try {
       const response = await execute(async (signal) => {
-        const [operators, areas] = await Promise.all([operatorService.getAll({ signal }), areaService.getAll({ signal })]);
+        const [operators, areas] = await Promise.all([fetch(`${API_URL}/api/operators`, {
+          method: "GET",
+          headers: getApiHeaders(),
+          signal,
+        }).then(async (res) => {
+          const data = res.status === 204 ? null : await (
+            res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+          );
+          return checkApiResponse(res, data === "" ? null : data);
+        }), fetch(`${API_URL}/api/areas`, {
+          method: "GET",
+          headers: getApiHeaders(),
+          signal,
+        }).then(async (res) => {
+          const data = res.status === 204 ? null : await (
+            res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+          );
+          return checkApiResponse(res, data === "" ? null : data);
+        })]);
         return { operators, areas };
       });
       setOptions({ operators: asList(response.operators), areas: asList(response.areas) });
@@ -45,7 +60,16 @@ const CreateIncidence = () => {
   const handleNormalize = async () => {
     if (!values.address.trim()) { setErrors((current) => ({ ...current, address: "Ingresá una dirección." })); return; }
     try {
-      const location = await execute((signal) => geographyService.normalizeAddress(values.address, { signal }));
+      const location = await execute((signal) => fetch(`${API_URL}/api/geography/normalize-address?${new URLSearchParams({ address: values.address })}`, {
+        method: "GET",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setValues((current) => ({ ...current, normalizedAddress: location.normalizedAddress || location.address, province: location.province, municipality: location.municipality, locality: location.locality, latitude: location.latitude, longitude: location.longitude, locationVerified: true }));
       setErrors((current) => ({ ...current, address: undefined }));
       setLocationMessage("Dirección verificada correctamente.");
@@ -61,7 +85,17 @@ const CreateIncidence = () => {
     const nextErrors = validateIncident(values); setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     try {
-      const response = await execute((signal) => incidentService.create({ ...values, citizenDni: Number(dni), operatorNLegajo: Number(values.operatorNLegajo), areaId: Number(values.areaId), date: new Date(`${values.date}T00:00:00`).toISOString() }, { signal }));
+      const response = await execute((signal) => fetch(`${API_URL}/api/incidents`, {
+        method: "POST",
+        headers: getApiHeaders(),
+        body: JSON.stringify({ ...values, citizenDni: Number(dni), operatorNLegajo: Number(values.operatorNLegajo), areaId: Number(values.areaId), date: new Date(`${values.date}T00:00:00`).toISOString() }),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       toast.success("La incidencia fue creada correctamente.");
       navigate(`/incidents/${response.id}`, { replace: true });
     } catch (requestError) { if (requestError.name === "AbortError") return; }

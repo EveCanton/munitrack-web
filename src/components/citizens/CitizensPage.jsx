@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { toast } from "react-toastify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Card, Form, InputGroup, Table } from "react-bootstrap";
@@ -9,7 +10,6 @@ import ListPagination from "../../components/shared/ListPagination";
 import { usePagination } from "../../hooks/usePagination";
 import { EmptyState, ErrorState, LoadingState } from "../../components/shared/PageState";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { citizenService } from "../../services/citizenService";
 import { asList, fullName } from "../../utils/data";
 
 const CitizensPage = () => {
@@ -21,7 +21,16 @@ const CitizensPage = () => {
 
   const loadCitizens = useCallback(async () => {
     try {
-      const response = await execute((signal) => citizenService.getAll({ signal }));
+      const response = await execute((signal) => fetch(`${API_URL}/api/citizens`, {
+        method: "GET",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setCitizens(asList(response));
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
@@ -46,7 +55,16 @@ const CitizensPage = () => {
   const handleDelete = async () => {
     if (!citizenToDelete) return;
     try {
-      await execute((signal) => citizenService.remove(citizenToDelete.dni, { signal }));
+      await execute((signal) => fetch(`${API_URL}/api/citizens/${encodeURIComponent(citizenToDelete.dni)}`, {
+        method: "DELETE",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setCitizens((current) => current.filter((item) => item.dni !== citizenToDelete.dni));
       setCitizenToDelete(null);
       toast.success("El ciudadano fue dado de baja correctamente.");
@@ -58,7 +76,16 @@ const CitizensPage = () => {
   const handleResetPassword = async (dni) => {
     setTemporaryPassword("");
     try {
-      const response = await execute((signal) => citizenService.resetPassword(dni, { signal }));
+      const response = await execute((signal) => fetch(`${API_URL}/api/citizens/${encodeURIComponent(dni)}/reset-password`, {
+        method: "POST",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setTemporaryPassword(response?.temporaryPassword || response?.password || "Generada correctamente");
       toast.success("Contraseña temporal generada correctamente.");
     } catch (requestError) {

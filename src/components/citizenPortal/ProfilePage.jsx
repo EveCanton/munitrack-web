@@ -1,16 +1,25 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { useCallback, useEffect, useState } from "react";
 import { Card, Col, Row } from "react-bootstrap";
 import PageHeader from "../../components/shared/PageHeader";
 import { ErrorState, LoadingState } from "../../components/shared/PageState";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { citizenService } from "../../services/citizenService";
 import { fullName } from "../../utils/data";
 
 const ProfilePage = () => {
   const [profile, setProfile] = useState(null);
   const { execute, isLoading, error } = useApiRequest();
   const loadProfile = useCallback(async () => {
-    try { setProfile(await execute((signal) => citizenService.getMe({ signal }))); }
+    try { setProfile(await execute((signal) => fetch(`${API_URL}/api/citizens/me`, {
+      method: "GET",
+      headers: getApiHeaders(),
+      signal,
+    }).then(async (res) => {
+      const data = res.status === 204 ? null : await (
+        res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+      );
+      return checkApiResponse(res, data === "" ? null : data);
+    }))); }
     catch (requestError) { if (requestError.name === "AbortError") return; }
   }, [execute]);
   useEffect(() => { loadProfile(); }, [loadProfile]);

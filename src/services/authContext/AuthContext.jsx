@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { authService } from "../authService";
 import { AUTH_STORAGE_KEY, UNAUTHORIZED_EVENT } from "../apiClient";
 import { AuthContext } from "./AuthSessionContext";
 
@@ -97,25 +96,11 @@ export const AuthProvider = ({ children }) => {
     setSession(null);
   }, []);
 
-  const loginOperator = useCallback(
-    async (credentials, remember, options) => {
-      const response = await authService.loginOperator(credentials, options);
-      const nextSession = normalizeSession(response, remember);
-      persistSession(nextSession);
-      return nextSession;
-    },
-    [persistSession]
-  );
-
-  const loginCitizen = useCallback(
-    async (credentials, remember, options) => {
-      const response = await authService.loginCitizen(credentials, options);
-      const nextSession = normalizeSession(response, remember);
-      persistSession(nextSession);
-      return nextSession;
-    },
-    [persistSession]
-  );
+  const startSession = useCallback((response, remember) => {
+    const nextSession = normalizeSession(response, remember);
+    persistSession(nextSession);
+    return nextSession;
+  }, [persistSession]);
 
   const markPasswordChanged = useCallback(() => {
     if (!session) return;
@@ -144,12 +129,11 @@ export const AuthProvider = ({ children }) => {
       user: session?.user || null,
       role: session?.user?.role || null,
       isAuthenticated: Boolean(session?.accessToken),
-      loginOperator,
-      loginCitizen,
+      startSession,
       logout,
       markPasswordChanged,
     }),
-    [session, loginOperator, loginCitizen, logout, markPasswordChanged]
+    [session, startSession, logout, markPasswordChanged]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

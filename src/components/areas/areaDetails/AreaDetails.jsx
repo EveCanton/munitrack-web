@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../../services/apiClient";
 import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Form, Modal } from "react-bootstrap";
@@ -7,7 +8,6 @@ import { usePagination } from "../../../hooks/usePagination";
 import FeedbackAlert from "../../shared/FeedbackAlert";
 import { ErrorState, LoadingState } from "../../shared/PageState";
 import { useApiRequest } from "../../../hooks/useApiRequest";
-import { areaService } from "../../../services/areaService";
 import { asList } from "../../../utils/data";
 import { validateArea } from "../../../utils/validation";
 import "./AreaDetails.css";
@@ -27,7 +27,16 @@ const AreaDetails = () => {
   const { execute, isLoading, error, clearError } = useApiRequest();
 
   const loadAreas = useCallback(async () => {
-    try { setAreas(asList(await execute((signal) => areaService.getAll({ signal })))); }
+    try { setAreas(asList(await execute((signal) => fetch(`${API_URL}/api/areas`, {
+      method: "GET",
+      headers: getApiHeaders(),
+      signal,
+    }).then(async (res) => {
+      const data = res.status === 204 ? null : await (
+        res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+      );
+      return checkApiResponse(res, data === "" ? null : data);
+    })))); }
     catch (requestError) { if (requestError.name === "AbortError") return; }
   }, [execute]);
 
@@ -49,7 +58,27 @@ const AreaDetails = () => {
     const nextErrors = validateArea(values); setValidationErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     try {
-      await execute((signal) => editingArea ? areaService.update(editingArea.id, values, { signal }) : areaService.create(values, { signal }));
+      await execute((signal) => editingArea ? fetch(`${API_URL}/api/areas/${encodeURIComponent(editingArea.id)}`, {
+        method: "PUT",
+        headers: getApiHeaders(),
+        body: JSON.stringify(values),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }) : fetch(`${API_URL}/api/areas`, {
+        method: "POST",
+        headers: getApiHeaders(),
+        body: JSON.stringify(values),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setShowForm(false); toast.success(editingArea ? "El área fue actualizada." : "El área fue creada."); await loadAreas();
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };
@@ -57,7 +86,16 @@ const AreaDetails = () => {
   const handleDelete = async () => {
     if (!areaToDelete) return;
     try {
-      await execute((signal) => areaService.remove(areaToDelete.id, { signal }));
+      await execute((signal) => fetch(`${API_URL}/api/areas/${encodeURIComponent(areaToDelete.id)}`, {
+        method: "DELETE",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setAreaToDelete(null); toast.success("El área fue dada de baja."); await loadAreas();
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };

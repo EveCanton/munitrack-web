@@ -6,24 +6,26 @@ export const useApiRequest = () => {
   const [error, setError] = useState(null);
 
   const cancel = useCallback(() => {
-    controllerRef.current?.abort();
-    controllerRef.current = null;
+    controllerRef.current?.abort(); //aborta la misión
+    controllerRef.current = null; //limpia la referencia
   }, []);
 
-  useEffect(() => cancel, [cancel]);
+  useEffect(() => cancel, [cancel]);  //solo se ejecuta si cancel cambia
 
-  const execute = useCallback(async (request) => {
-    controllerRef.current?.abort();
+  const execute = useCallback(async (request) => { //ejecuta la petición
+    controllerRef.current?.abort(); //aborta una petición anterior
     const controller = new AbortController();
-    controllerRef.current = controller;
-    setIsLoading(true);
-    setError(null);
+    controllerRef.current = controller; //crea un nuevo controlador y lo guarda en la referencia
+    setIsLoading(true); //indica que la petición esta en curso
+    setError(null); //limpia cualquier error anterior
 
     try {
       return await request(controller.signal);
     } catch (requestError) {
       if (requestError.name !== "AbortError") {
-        setError(requestError);
+        setError(requestError instanceof TypeError
+          ? new Error("No se pudo conectar con la API. Verificá que el servidor esté disponible.")
+          : requestError);
       }
       throw requestError;
     } finally {
@@ -37,4 +39,5 @@ export const useApiRequest = () => {
   const clearError = useCallback(() => setError(null), []);
 
   return { execute, cancel, isLoading, error, clearError };
+  //Devuelve todo lo necesario para utilizar el hook desde un componente.
 };

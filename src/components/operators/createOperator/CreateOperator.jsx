@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../../services/apiClient";
 import { toast } from "react-toastify";
 import { useState } from "react";
 import { Button } from "react-bootstrap";
@@ -5,7 +6,6 @@ import { useNavigate } from "react-router-dom";
 import FeedbackAlert from "../../shared/FeedbackAlert";
 import { ROLE_LABELS, ROLES } from "../../../constants/roles";
 import { useApiRequest } from "../../../hooks/useApiRequest";
-import { operatorService } from "../../../services/operatorService";
 import { validateOperator } from "../../../utils/validation";
 import "./CreateOperator.css";
 
@@ -29,7 +29,10 @@ const CreateOperator = () => {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     try {
-      await execute((signal) => operatorService.create({
+      await execute((signal) => fetch(`${API_URL}/api/operators`, {
+        method: "POST",
+        headers: getApiHeaders(),
+        body: JSON.stringify({
         ...formData,
         dni: Number(formData.dni),
         nLegajo: Number(formData.nLegajo),
@@ -37,7 +40,14 @@ const CreateOperator = () => {
         lastName: formData.lastName.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
-      }, { signal }));
+      }),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       toast.success("Operador registrado correctamente.");
       navigate("/operators", { replace: true });
     } catch (requestError) { if (requestError.name === "AbortError") return; }

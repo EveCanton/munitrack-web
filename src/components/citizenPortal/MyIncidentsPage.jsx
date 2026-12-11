@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, Col, Form, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
@@ -6,7 +7,6 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/shared/Pa
 import StatusBadge from "../../components/shared/StatusBadge";
 import { INCIDENT_STATES, getIncidentTypeLabel } from "../../constants/incidents";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { citizenService } from "../../services/citizenService";
 import { asList, formatDate } from "../../utils/data";
 
 const MyIncidentsPage = () => {
@@ -15,7 +15,16 @@ const MyIncidentsPage = () => {
   const { execute, isLoading, error } = useApiRequest();
 
   const loadIncidents = useCallback(async () => {
-    try { setIncidents(asList(await execute((signal) => citizenService.getMyIncidents({ signal })))); }
+    try { setIncidents(asList(await execute((signal) => fetch(`${API_URL}/api/citizens/me/incidents`, {
+      method: "GET",
+      headers: getApiHeaders(),
+      signal,
+    }).then(async (res) => {
+      const data = res.status === 204 ? null : await (
+        res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+      );
+      return checkApiResponse(res, data === "" ? null : data);
+    })))); }
     catch (requestError) { if (requestError.name === "AbortError") return; }
   }, [execute]);
 
