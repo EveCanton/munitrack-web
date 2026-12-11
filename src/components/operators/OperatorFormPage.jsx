@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, Col, Form, Row } from "react-bootstrap";
@@ -7,7 +8,6 @@ import PageHeader from "../../components/shared/PageHeader";
 import { ErrorState, LoadingState } from "../../components/shared/PageState";
 import { ROLES, ROLE_LABELS } from "../../constants/roles";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { operatorService } from "../../services/operatorService";
 import { validateOperator } from "../../utils/validation";
 
 const emptyValues = { name: "", lastName: "", dni: "", nLegajo: "", email: "", phone: "", password: "", role: "" };
@@ -26,7 +26,16 @@ const OperatorFormPage = () => {
     if (!isEditing) return;
     setIsLoadingRecord(true);
     try {
-      const operator = await execute((signal) => operatorService.getById(legajo, { signal }));
+      const operator = await execute((signal) => fetch(`${API_URL}/api/operators/${encodeURIComponent(legajo)}`, {
+        method: "GET",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       if (operator.role === ROLES.SYS_ADMIN) {
         setProtectedAccount(true);
         return;
@@ -65,7 +74,27 @@ const OperatorFormPage = () => {
       ...(values.password ? { password: values.password } : {}),
     };
     try {
-      await execute((signal) => isEditing ? operatorService.update(legajo, payload, { signal }) : operatorService.create(payload, { signal }));
+      await execute((signal) => isEditing ? fetch(`${API_URL}/api/operators/${encodeURIComponent(legajo)}`, {
+        method: "PUT",
+        headers: getApiHeaders(),
+        body: JSON.stringify(payload),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }) : fetch(`${API_URL}/api/operators`, {
+        method: "POST",
+        headers: getApiHeaders(),
+        body: JSON.stringify(payload),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       toast.success(isEditing ? "El operador fue actualizado correctamente." : "El operador fue registrado correctamente.");
       navigate("/operators", { replace: true });
     } catch (requestError) {

@@ -1,9 +1,9 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../../services/apiClient";
 import { toast } from "react-toastify";
 import { useState } from "react";
 import { Button, Form, Modal } from "react-bootstrap";
 import FeedbackAlert from "../../shared/FeedbackAlert";
 import { useApiRequest } from "../../../hooks/useApiRequest";
-import { citizenService } from "../../../services/citizenService";
 import { validateCitizen } from "../../../utils/validation";
 import "./CitizenProfile.css";
 
@@ -18,7 +18,17 @@ const CitizenProfile = ({ citizen, onUpdated }) => {
     const nextErrors = validateCitizen(formData); setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
     try {
-      const updated = await execute((signal) => citizenService.update(citizen.dni, { ...formData, dni: Number(citizen.dni) }, { signal }));
+      const updated = await execute((signal) => fetch(`${API_URL}/api/citizens/${encodeURIComponent(citizen.dni)}`, {
+        method: "PUT",
+        headers: getApiHeaders(),
+        body: JSON.stringify({ ...formData, dni: Number(citizen.dni) }),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       onUpdated(updated); toast.success("Los datos del ciudadano fueron actualizados."); setShowModal(false);
     } catch (requestError) { if (requestError.name === "AbortError") return; }
   };

@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { toast } from "react-toastify";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button, Card, Col, Form, Row, Table } from "react-bootstrap";
@@ -11,7 +12,6 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/shared/Pa
 import StatusBadge from "../../components/shared/StatusBadge";
 import { INCIDENT_STATES, getIncidentTypeLabel } from "../../constants/incidents";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { incidentService } from "../../services/incidentService";
 import { asList, formatDate, fullName } from "../../utils/data";
 
 const IncidentsPage = () => {
@@ -22,7 +22,16 @@ const IncidentsPage = () => {
 
   const loadIncidents = useCallback(async () => {
     try {
-      const response = await execute((signal) => incidentService.getAll({ signal }));
+      const response = await execute((signal) => fetch(`${API_URL}/api/incidents`, {
+        method: "GET",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setIncidents(asList(response));
     } catch (requestError) {
       if (requestError.name === "AbortError") return;
@@ -46,7 +55,16 @@ const IncidentsPage = () => {
   const handleDelete = async () => {
     if (!incidentToDelete) return;
     try {
-      await execute((signal) => incidentService.remove(incidentToDelete.id, { signal }));
+      await execute((signal) => fetch(`${API_URL}/api/incidents/${encodeURIComponent(incidentToDelete.id)}`, {
+        method: "DELETE",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setIncidents((current) => current.filter((item) => item.id !== incidentToDelete.id));
       setIncidentToDelete(null);
       toast.success("La incidencia fue dada de baja correctamente.");

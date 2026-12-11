@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../services/apiClient";
 import { toast } from "react-toastify";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, Col, Form, Row } from "react-bootstrap";
@@ -6,7 +7,6 @@ import FeedbackAlert from "../../components/shared/FeedbackAlert";
 import PageHeader from "../../components/shared/PageHeader";
 import { LoadingState } from "../../components/shared/PageState";
 import { useApiRequest } from "../../hooks/useApiRequest";
-import { citizenService } from "../../services/citizenService";
 import { validateCitizen } from "../../utils/validation";
 
 const emptyValues = { name: "", lastName: "", dni: "", email: "", phone: "", address: "" };
@@ -24,7 +24,16 @@ const CitizenFormPage = () => {
     if (!isEditing) return;
     setIsLoadingRecord(true);
     try {
-      const citizen = await execute((signal) => citizenService.getById(dni, { signal }));
+      const citizen = await execute((signal) => fetch(`${API_URL}/api/citizens/${encodeURIComponent(dni)}`, {
+        method: "GET",
+        headers: getApiHeaders(),
+        signal,
+      }).then(async (res) => {
+        const data = res.status === 204 ? null : await (
+          res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+        );
+        return checkApiResponse(res, data === "" ? null : data);
+      }));
       setValues({
         name: citizen.name || "",
         lastName: citizen.lastName || "",
@@ -58,8 +67,28 @@ const CitizenFormPage = () => {
     try {
       await execute((signal) =>
         isEditing
-          ? citizenService.update(dni, payload, { signal })
-          : citizenService.create(payload, { signal })
+          ? fetch(`${API_URL}/api/citizens/${encodeURIComponent(dni)}`, {
+            method: "PUT",
+            headers: getApiHeaders(),
+            body: JSON.stringify(payload),
+            signal,
+          }).then(async (res) => {
+            const data = res.status === 204 ? null : await (
+              res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+            );
+            return checkApiResponse(res, data === "" ? null : data);
+          })
+          : fetch(`${API_URL}/api/citizens`, {
+            method: "POST",
+            headers: getApiHeaders(),
+            body: JSON.stringify(payload),
+            signal,
+          }).then(async (res) => {
+            const data = res.status === 204 ? null : await (
+              res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+            );
+            return checkApiResponse(res, data === "" ? null : data);
+          })
       );
       toast.success(isEditing ? "El ciudadano fue actualizado correctamente." : "El ciudadano fue registrado correctamente.");
       navigate(`/citizens/${values.dni}`, { replace: true });

@@ -1,3 +1,4 @@
+import { API_URL, getApiHeaders, checkApiResponse } from "../../../services/apiClient";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Card, Col, Form, InputGroup, Row } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
@@ -5,8 +6,6 @@ import FeedbackAlert from "../../shared/FeedbackAlert";
 import { LoadingState } from "../../shared/PageState";
 import StatusBadge from "../../shared/StatusBadge";
 import { useApiRequest } from "../../../hooks/useApiRequest";
-import { citizenService } from "../../../services/citizenService";
-import { incidentService } from "../../../services/incidentService";
 import { asList, formatDate } from "../../../utils/data";
 import { getIncidentTypeLabel } from "../../../constants/incidents";
 import "./CitizenSearch.css";
@@ -15,6 +14,7 @@ const CitizenSearch = () => {
   const [search, setSearch] = useState("");
   const [citizens, setCitizens] = useState([]);
   const [incidents, setIncidents] = useState([]);
+
   const { execute, isLoading, error, clearError } = useApiRequest();
   const navigate = useNavigate();
 
@@ -22,8 +22,26 @@ const CitizenSearch = () => {
     try {
       const response = await execute(async (signal) => {
         const [citizenResponse, incidentResponse] = await Promise.all([
-          citizenService.getAll({ signal }),
-          incidentService.getAll({ signal }),
+          fetch(`${API_URL}/api/citizens`, {
+            method: "GET",
+            headers: getApiHeaders(),
+            signal,
+          }).then(async (res) => {
+            const data = res.status === 204 ? null : await (
+              res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+            );
+            return checkApiResponse(res, data === "" ? null : data);
+          }),
+          fetch(`${API_URL}/api/incidents`, {
+            method: "GET",
+            headers: getApiHeaders(),
+            signal,
+          }).then(async (res) => {
+            const data = res.status === 204 ? null : await (
+              res.headers.get("content-type")?.includes("json") ? res.json() : res.text()
+            );
+            return checkApiResponse(res, data === "" ? null : data);
+          }),
         ]);
         return { citizenResponse, incidentResponse };
       });
@@ -47,7 +65,7 @@ const CitizenSearch = () => {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const dni = search.trim();
+    const dni = search.trim(); //elimina esapcio en blanco
     if (!/^\d{7,8}$/.test(dni)) return;
     const citizen = citizens.find((item) => String(item.dni) === dni);
     navigate(citizen ? `/citizens/${dni}` : "/user-not-found", citizen ? undefined : { state: { dni } });
@@ -60,12 +78,27 @@ const CitizenSearch = () => {
   return (
     <div className="citizen-search-page">
       <div className="container py-4">
-        <FeedbackAlert error={error} onClose={clearError} />
+        //cartel de error
+        <FeedbackAlert error={error}
+                       onClose={clearError} />
         <Card className="p-3 shadow-sm mb-3" style={{ borderRadius: "12px" }}>
+
           <Form className="mb-0" onSubmit={handleSubmit}>
             <InputGroup>
-              <Form.Control type="text" inputMode="numeric" required pattern="[0-9]{7,8}" maxLength={8} title="Ingresá un DNI de 7 u 8 dígitos" placeholder="Ingresar DNI..." onChange={handleSearchChange} value={search} aria-label="DNI del ciudadano" />
-              <Button id="buttonEnter" className="btn-muni-action d-flex align-items-center gap-2" type="submit">
+              <Form.Control type="text"
+                            inputMode="numeric"
+                            required
+                            pattern="[0-9]{7,8}" //entre 7 y 8 números
+                            maxLength={8}
+                            title="Ingresá un DNI de 7 u 8 dígitos"
+                            placeholder="Ingresar DNI..."
+                            onChange={handleSearchChange}
+                            value={search}
+                            aria-label="DNI del ciudadano" />
+
+              <Button id="buttonEnter"
+                      className="btn-muni-action d-flex align-items-center gap-2"
+                      type="submit">
                 <i className="bi bi-search" aria-hidden="true" /> Consultar Ciudadano
               </Button>
             </InputGroup>
@@ -79,7 +112,15 @@ const CitizenSearch = () => {
                 <h6 className="fw-bold">Consultas recientes</h6>
                 <div className="table-responsive mobile-records">
                   <table className="table table-sm mb-0">
-                    <thead><tr><th>DNI</th><th>Fecha</th><th>Tipo de Incidencia</th><th>Estado</th></tr></thead>
+                    <thead>
+                      <tr>
+                        <th>DNI</th>
+                        <th>Fecha</th>
+                        <th>Tipo de Incidencia</th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+
                     <tbody>
                       {recentIncidents.map((incident) => (
                         <tr key={incident.id}>

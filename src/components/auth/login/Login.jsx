@@ -3,7 +3,7 @@ import { Button, Form, FormGroup, ToggleButton, ToggleButtonGroup } from "react-
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import FeedbackAlert from "../../shared/FeedbackAlert";
 import { ROLES } from "../../../constants/roles";
-import { useApiRequest } from "../../../hooks/useApiRequest";
+import { API_URL } from "../../../services/apiClient";
 import { useAuth } from "../../../services/authContext/useAuth";
 import { isValidDni, isValidLegajo } from "../../../utils/validation";
 import "./Login.css";
@@ -15,8 +15,10 @@ const Login = () => {
   const [remember, setRemember] = useState(false);
   const [errors, setErrors] = useState({});
   const identifierRef = useRef(null);
-  const { isAuthenticated, role, loginOperator, loginCitizen } = useAuth();
-  const { execute, isLoading, error, clearError } = useApiRequest();
+  const { isAuthenticated, role, startSession } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const clearError = () => setError(null);
   const loginError = error?.status === 401 || (error?.status === 400 && error?.details?.errors)
     ? { message: mode === "operator" ? "El legajo o la contraseña son incorrectos." : "El DNI o la contraseña son incorrectos." }
     : error;
@@ -57,12 +59,32 @@ const Login = () => {
 
     try {
       const credentials = mode === "operator" ? { nLegajo: Number(identifier), password } : { dni: Number(identifier), password };
-      const session = await execute((signal) => mode === "operator"
-        ? loginOperator(credentials, remember, { signal })
-        : loginCitizen(credentials, remember, { signal }));
+      const path = mode === "operator" ? "/api/auth/operators/login" : "/api/auth/citizens/login";
+      setIsLoading(true);
+      const response = await fetch(`${API_URL}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(credentials),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setError({
+          status: response.status,
+          details: data,
+          message: data?.message || data?.title || "No se pudo iniciar sesión.",
+        });
+        return;
+      }
+      const session = startSession(data, remember);
       if (session.mustChangePassword) { navigate("/change-password", { replace: true }); return; }
       navigate(location.state?.from?.pathname || (session.user.role === ROLES.CITIZEN ? "/my-incidents" : "/dashboard"), { replace: true });
-    } catch (requestError) { if (requestError.name === "AbortError") return; }
+    } catch (requestError) {
+      setError({ message: requestError instanceof TypeError
+        ? "No se pudo conectar con la API. Verificá que el servidor esté disponible."
+        : requestError.message || "No se pudo iniciar sesión." });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
