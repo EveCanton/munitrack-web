@@ -78,7 +78,6 @@ const CitizenSearch = () => {
   return (
     <div className="citizen-search-page">
       <div className="container py-4">
-        //cartel de error
         <FeedbackAlert error={error}
                        onClose={clearError} />
         <Card className="p-3 shadow-sm mb-3" style={{ borderRadius: "12px" }}>

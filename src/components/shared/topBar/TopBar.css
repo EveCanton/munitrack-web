@@ -34,11 +34,21 @@
 }
 
 #navbar .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   margin-left: 0;
   font-weight: 800 !important;
   letter-spacing: 0.02em;
   font-size: 1.8rem;
   text-shadow: 0 2px 8px rgba(20, 50, 80, 0.22);
+}
+
+#navbar .legacy-brand-icon {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: none;
 }
 
 #navbar p {

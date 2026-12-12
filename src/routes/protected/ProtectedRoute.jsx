@@ -23,6 +23,7 @@ const ProtectedRoute = ({ allowedRoles, allowPasswordChange = false }) => {
   }
 
   return <Outlet />;
+  //Si supera todas las comprobaciones, muestra la ruta correspondiente mediante Outlet
 };
 
 export default ProtectedRoute;
