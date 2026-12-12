@@ -5,6 +5,9 @@ export const ROLES = Object.freeze({
   CITIZEN: "Citizen",
 });
 
+//roles disponibles
+//Object.freeze() evita que se modifique el objeto después de crearlo.
+
 export const MUNICIPAL_ROLES = [
   ROLES.SYS_ADMIN,
   ROLES.OPERATOR_ELITE,
@@ -21,4 +24,5 @@ export const ROLE_LABELS = Object.freeze({
   [ROLES.OPERATOR_ELITE]: "Operador elite",
   [ROLES.OPERATOR_BASIC]: "Operador básico",
   [ROLES.CITIZEN]: "Ciudadano",
+  //nombre que muestra en la interfaz
 });

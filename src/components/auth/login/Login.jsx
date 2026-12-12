@@ -90,7 +90,10 @@ const Login = () => {
   return (
     <div className="login template d-flex justify-content-center align-items-center vh-100" id="login-page">
       <div className="form_container p-5 rounded bg-white shadow-lg">
-        <h3 className="text-center">MuniTrack</h3>
+        <div className="login-brand">
+          <img src="/munitrack-icon.svg" alt="" aria-hidden="true" />
+          <h3 className="mb-0">MuniTrack</h3>
+        </div>
         <p className="text-center text-secondary">Gestión municipal de incidencias</p>
 
         <ToggleButtonGroup type="radio"

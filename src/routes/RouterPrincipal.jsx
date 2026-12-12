@@ -27,8 +27,10 @@ import OperatorsPage from "../components/operators/OperatorsPage";
 
 const HomeRedirect = () => {
   const { isAuthenticated, role } = useAuth();
+  //llama a useAuth que es un hook, y usa destructuring para acceder a los datos
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   return <Navigate to={role === ROLES.CITIZEN ? "/my-incidents" : "/dashboard"} replace />;
+  //si es ciudadadno te manda a my-incidents, sino a /dashboard. Si no está autenticado te manda a login
 };
 
 const RouterPrincipal = () => (
@@ -78,3 +80,6 @@ const RouterPrincipal = () => (
 );
 
 export default RouterPrincipal;
+//replace: reemplaza la entrada actual del historial de navegación en lugar de agregar una nueva.
+// Así, al presionar «Atrás», no vuelve a la ruta anterior que provocó la redirección.
+//allowedRoles: propiedad que indica qué roles pueden acceder a una ruta.

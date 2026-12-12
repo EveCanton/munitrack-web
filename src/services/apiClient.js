@@ -1,7 +1,9 @@
-export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5216").replace(/\/$/, "");
+export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5216").replace(/\/$/, ""); //elimina la última barra
 
 export const AUTH_STORAGE_KEY = "munitrack-auth";
+//es la clave con la que se guarda la sesión del usuario en el almacenamiento del navegador
 export const UNAUTHORIZED_EVENT = "munitrack:unauthorized";
+//es el nombre de un evento personalizado que se dispara cuando el servidor devuelve un error 401 (no autorizado).
 
 export class ApiError extends Error {
   constructor(message, status = 0, details = null) {
@@ -27,6 +29,9 @@ const readStoredSession = () => {
     return null;
   }
 };
+// recupera la sesión almacenada en el navegador
+// localStorage: mantiene los datos incluso si cerrás el navegador.
+// sessionStorage: mantiene los datos durante la sesión de esa pestaña.
 
 const getErrorMessage = (status, body) => {
   if (typeof body === "string" && body.trim()) {
@@ -83,3 +88,5 @@ export const checkApiResponse = (response, responseBody) => {
 
   return responseBody;
 };
+
+//archivo para comunicarme con el servidor

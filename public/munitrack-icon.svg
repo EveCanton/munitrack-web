@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">MuniTrack</title>
+  <defs>
+    <linearGradient id="pin" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#087c47"/>
+      <stop offset="1" stop-color="#005b39"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#82c944"/>
+      <stop offset="1" stop-color="#58b72f"/>
+    </linearGradient>
+    <clipPath id="pin-shape">
+      <path d="M62 3C30 3 6 27 6 59c0 33 31 57 56 69 25-12 56-36 56-69C118 27 94 3 62 3Z"/>
+    </clipPath>
+  </defs>
+  <path d="M62 3C30 3 6 27 6 59c0 33 31 57 56 69 25-12 56-36 56-69C118 27 94 3 62 3Z" fill="url(#pin)"/>
+  <g clip-path="url(#pin-shape)">
+    <path d="M20 61a42 42 0 0 1 84 0v8H20Z" fill="#fff"/>
+    <path d="M24 50h17v22H24Zm21-7 17-11 17 11v29H45Zm38 7h17v22H83Z" fill="#00643c"/>
+    <path d="M62 32V24m0 0 10 2v7l-10-2" fill="#00643c" stroke="#00643c" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M28 57h5v6h-5Zm8 0h4v6h-4Zm50 0h5v6h-5Zm8 0h4v6h-4ZM53 51h6v9h-6Zm10 0h6v9h-6Z" fill="#fff"/>
+    <path d="M62 69c13 0 25 6 25 16 0 9-11 13-21 17-15 6-23 14-25 25H13c1-19 12-34 38-45 13-5 19-8 19-10 0-1-3-2-8-2Z" fill="#fff"/>
+    <path d="M40 98c-6 4-10 8-13 13m25-21c-3 1-5 2-8 4m24-14c-3 3-7 5-11 7" fill="none" stroke="#70bd39" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <circle cx="86" cy="96" r="24" fill="#fff"/>
+  <circle cx="86" cy="96" r="20" fill="url(#badge)"/>
+  <path d="m75 96 8 8 15-16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

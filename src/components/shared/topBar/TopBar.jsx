@@ -35,7 +35,8 @@ const TopBar = () => {
       <nav className={`navbar navbar-dark${menuOpen ? " menu-open" : ""}`} id="navbar">
         <div className="container legacy-nav-container">
           <button type="button" className="navbar-brand mb-0 h1 border-0 bg-transparent text-white" onClick={() => goTo(isCitizen ? "/my-incidents" : "/dashboard")}>
-            MuniTrack
+            <img src="/munitrack-icon.svg" alt="" aria-hidden="true" className="legacy-brand-icon" />
+            <span>MuniTrack</span>
           </button>
           <button type="button" className="navbar-toggler legacy-nav-toggle" aria-controls="legacy-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"} onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <span className="legacy-menu-close" aria-hidden="true">×</span> : <span className="navbar-toggler-icon" />}
