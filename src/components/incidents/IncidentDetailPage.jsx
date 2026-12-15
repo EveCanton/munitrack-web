@@ -37,7 +37,40 @@ const IncidentDetailPage = () => {
   if (error && !incident) return <div className="container py-4"><ErrorState error={error} onRetry={loadIncident} /></div>;
   if (!incident) return null;
 
-  return <div className="container py-4"><PageHeader title={`Incidencia #${incident.id}`} description={getIncidentTypeLabel(incident.type)} actions={<><Button className="btn-muni-cancel" variant="secondary" as={Link} to={returnToCitizen ? `/citizens/${returnToCitizen}` : "/incidents"}><i className="bi bi-arrow-left me-2" aria-hidden="true" />{returnToCitizen ? "Volver al ciudadano" : "Volver a incidencias"}</Button><Button className="btn-muni-action" as={Link} to={`/incidents/${id}/edit`} state={location.state}>Editar incidencia</Button></>} /><Card className="content-card"><Card.Body><div className="mb-4"><StatusBadge status={incident.state} /></div><Row className="gy-4"><Detail label="Tipo">{getIncidentTypeLabel(incident.type)}</Detail><Detail label="Fecha">{formatDate(incident.date)}</Detail><Detail label="Ciudadano">{fullName(incident.citizen)} {incident.citizen?.dni && `— ${incident.citizen.dni}`}</Detail><Detail label="Operador">{fullName(incident.operator)}</Detail><Detail label="Área">{incident.area?.name || incident.areaName}</Detail><Detail label="Dirección">{incident.normalizedAddress || incident.address}</Detail><Detail label="Ubicación verificada">{incident.locationVerified ? "Sí" : "No"}</Detail><Col xs={12}><span className="detail-label">Descripción</span><p className="mb-0 preserve-lines">{incident.description}</p></Col></Row></Card.Body></Card></div>;
+  return <div className="container py-4">
+            <PageHeader title={`Incidencia #${incident.id}`}
+                        description={getIncidentTypeLabel(incident.type)}
+                        actions={<>
+              <Button className="btn-muni-cancel"
+                      variant="secondary"
+                      as={Link}
+                      to={returnToCitizen ? `/citizens/${returnToCitizen}` : "/incidents"}>
+                <i className="bi bi-arrow-left me-2" aria-hidden="true" />
+                {returnToCitizen ? "Volver al ciudadano" : "Volver a incidencias"}
+              </Button>
+              <Button className="btn-muni-action"
+                      as={Link}
+                      to={`/incidents/${id}/edit`}
+                      state={location.state}>Editar incidencia
+              </Button></>} />
+              <Card className="content-card">
+                <Card.Body>
+                  <div className="mb-4">
+                    <StatusBadge status={incident.state} />
+                  </div>
+                  <Row className="gy-4">
+                    <Detail label="Tipo">{getIncidentTypeLabel(incident.type)}</Detail>
+                    <Detail label="Fecha">{formatDate(incident.date)}</Detail>
+                    <Detail label="Ciudadano">{fullName(incident.citizen)} {incident.citizen?.dni && `— ${incident.citizen.dni}`}</Detail>
+                    <Detail label="Operador">{fullName(incident.operator)}</Detail>
+                    <Detail label="Área">{incident.area?.name || incident.areaName}</Detail>
+                    <Detail label="Dirección">{incident.normalizedAddress || incident.address}</Detail>
+                    <Detail label="Ubicación verificada">{incident.locationVerified ? "Sí" : "No"}</Detail>
+                    <Col xs={12}><span className="detail-label">Descripción</span><p className="mb-0 preserve-lines">{incident.description}</p></Col>
+                  </Row>
+                </Card.Body>
+              </Card>
+            </div>;
 };
 
 export default IncidentDetailPage;

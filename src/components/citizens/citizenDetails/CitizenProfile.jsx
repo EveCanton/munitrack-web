@@ -44,7 +44,10 @@ const CitizenProfile = ({ citizen, onUpdated }) => {
       <div className="card shadow-sm rounded bg-white p-3">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="mb-0">Datos del Ciudadano</h5>
-          <button className="btn btn-light btn-sm border" onClick={handleShow}><i className="bi bi-pencil-fill" /> Editar Datos</button>
+          <button className="btn btn-light btn-sm border" onClick={handleShow}><i
+                  className="bi bi-pencil-fill" />
+                  Editar Datos
+          </button>
         </div>
         <div className="citizen-grid">
           <div className="left-col">
@@ -61,17 +64,47 @@ const CitizenProfile = ({ citizen, onUpdated }) => {
       </div>
 
       <Modal show={showModal} onHide={() => setShowModal(false)} centered dialogClassName="custom-modal">
-        <Modal.Header closeButton className="border-0"><Modal.Title className="fw-bold">Editar Datos del Ciudadano</Modal.Title></Modal.Header>
+        <Modal.Header closeButton className="border-0">
+          <Modal.Title className="fw-bold">Editar Datos del Ciudadano</Modal.Title>
+        </Modal.Header>
+        
         <Modal.Body className="modal-body-degrade">
-          <FeedbackAlert error={error} onClose={clearError} />
+          <FeedbackAlert error={error}
+                          onClose={clearError} />
           <Form noValidate>
-            {[["name", "Nombre", "text"], ["lastName", "Apellido", "text"], ["email", "Correo Electrónico", "email"], ["phone", "Celular", "text"], ["address", "Dirección", "text"]].map(([name, label, type]) => (
-              <Form.Group className="mb-3" key={name}><Form.Label>{label}</Form.Label><Form.Control type={type} name={name} value={formData[name] || ""} onChange={handleFieldChange} isInvalid={Boolean(errors[name])} disabled={isLoading} /><Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback></Form.Group>
+            {[["name", "Nombre", "text"],
+              ["lastName", "Apellido", "text"],
+              ["email", "Correo Electrónico", "email"],
+              ["phone", "Celular", "text"],
+              ["address", "Dirección", "text"]].map(([name, label, type]) => (
+              <Form.Group className="mb-3" key={name}>
+                <Form.Label>{label}</Form.Label>
+                <Form.Control type={type}
+                              name={name}
+                              value={formData[name] || ""}
+                              onChange={handleFieldChange}
+                              isInvalid={Boolean(errors[name])}
+                              disabled={isLoading} />
+                <Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback>
+              </Form.Group>
             ))}
-            <Form.Group><Form.Label>DNI</Form.Label><Form.Control value={citizen.dni} disabled /></Form.Group>
+            <Form.Group>
+              <Form.Label>DNI</Form.Label>
+              <Form.Control value={citizen.dni} disabled />
+            </Form.Group>
           </Form>
         </Modal.Body>
-        <Modal.Footer className="border-0"><Button variant="secondary" onClick={() => setShowModal(false)} disabled={isLoading}>Cancelar</Button><Button id="butonModal" onClick={handleSave} disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}</Button></Modal.Footer>
+
+        <Modal.Footer className="border-0">
+          <Button variant="secondary"
+                  onClick={() => setShowModal(false)}
+                  disabled={isLoading}>Cancelar
+          </Button>
+          <Button id="butonModal"
+                  onClick={handleSave}
+                  disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}
+          </Button>
+        </Modal.Footer>
       </Modal>
     </div>
   );

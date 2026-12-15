@@ -129,7 +129,10 @@ const CitizenSearch = () => {
                           <td data-label="Estado"><StatusBadge status={incident.state} /></td>
                         </tr>
                       ))}
-                      {incidents.length === 0 && <tr><td colSpan="4" className="text-center text-muted py-4">Todavía no hay incidencias registradas.</td></tr>}
+                      {incidents.length === 0 &&
+                        <tr>
+                          <td colSpan="4" className="text-center text-muted py-4">Todavía no hay incidencias registradas.</td>
+                        </tr>}
                     </tbody>
                   </table>
                 </div>

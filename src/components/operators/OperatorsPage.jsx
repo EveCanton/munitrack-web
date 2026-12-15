@@ -78,26 +78,59 @@ const OperatorsPage = () => {
 
   return (
     <div className="container py-4">
-      <PageHeader title="Operadores" description="Administrá operadores elite y básicos. La cuenta SysAdmin está protegida." actions={<Button className="btn-muni-action" as={Link} to="/operators/new"><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nuevo operador</Button>} />
-      <FeedbackAlert error={operators.length > 0 ? error : null} onClose={clearError} />
+      <PageHeader title="Operadores"
+                  description="Administrá operadores elite y básicos. La cuenta SysAdmin está protegida."
+                  actions={<Button className="btn-muni-action"
+                                    as={Link}
+                                    to="/operators/new">
+                                      <i className="bi bi-plus-lg me-2" aria-hidden="true" />
+                                      Nuevo operador
+                            </Button>} />
+      <FeedbackAlert error={operators.length > 0 ? error : null}
+                      onClose={clearError} />
       <Card className="content-card">
         <Card.Body>
           <InputGroup className="mb-3">
             <InputGroup.Text><i className="bi bi-search" /></InputGroup.Text>
-            <Form.Control aria-label="Buscar operador" placeholder="Buscar por legajo, DNI, nombre o email" value={search} onChange={handleSearchChange} />
+            <Form.Control aria-label="Buscar operador"
+                          placeholder="Buscar por legajo, DNI, nombre o email"
+                          value={search}
+                          onChange={handleSearchChange} />
           </InputGroup>
           {isLoading && operators.length === 0 ? <LoadingState /> : error && operators.length === 0 ? <ErrorState error={error} onRetry={loadOperators} /> : filteredOperators.length === 0 ? <EmptyState message="No hay operadores que coincidan con la búsqueda." /> : (
             <div className="table-responsive mobile-records">
               <Table hover className="align-middle">
-                <thead><tr><th>Legajo</th><th>Nombre</th><th>DNI</th><th>Rol</th><th className="text-end">Acciones</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Legajo</th>
+                    <th>Nombre</th>
+                    <th>DNI</th>
+                    <th>Rol</th>
+                    <th className="text-end">Acciones</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {pagination.items.map((operator) => {
                     const isProtected = operator.role === ROLES.SYS_ADMIN;
                     return (
                       <tr key={operator.nLegajo}>
-                        <td data-label="Legajo">{operator.nLegajo}</td><td data-label="Nombre">{fullName(operator)}</td><td data-label="DNI">{operator.dni}</td><td data-label="Rol">{ROLE_LABELS[operator.role] || operator.role}</td>
+                        <td data-label="Legajo">{operator.nLegajo}</td>
+                        <td data-label="Nombre">{fullName(operator)}</td>
+                        <td data-label="DNI">{operator.dni}</td>
+                        <td data-label="Rol">{ROLE_LABELS[operator.role] || operator.role}</td>
                         <td data-label="Acciones" className="table-actions">
-                          {isProtected ? <span className="text-secondary small"><i className="bi bi-lock-fill me-1" />Cuenta protegida</span> : <><Button as={Link} to={`/operators/${operator.nLegajo}/edit`} variant="outline-secondary" size="sm">Editar</Button><Button variant="outline-danger" size="sm" onClick={() => setOperatorToDelete(operator)}>Dar de baja</Button></>}
+                          {isProtected ? <span className="text-secondary small">
+                            <i className="bi bi-lock-fill me-1" />Cuenta protegida</span> : <><Button as={Link}
+                                                                                                      to={`/operators/${operator.nLegajo}/edit`}
+                                                                                                      variant="outline-secondary"
+                                                                                                      size="sm">
+                                                                                                      Editar
+                                                                                                </Button>
+                                                                                                <Button variant="outline-danger"
+                                                                                                        size="sm"
+                                                                                                        onClick={() => setOperatorToDelete(operator)}>
+                                                                                                        Dar de baja
+                                                                                                </Button></>}
                         </td>
                       </tr>
                     );
@@ -109,7 +142,13 @@ const OperatorsPage = () => {
           <ListPagination {...pagination} />
         </Card.Body>
       </Card>
-      <ConfirmModal show={Boolean(operatorToDelete)} title="Dar de baja al operador" message={`¿Confirmás la baja de ${fullName(operatorToDelete)}? No podrá asignarse a nuevas incidencias.`} confirmLabel="Dar de baja" isLoading={isLoading} onCancel={() => setOperatorToDelete(null)} onConfirm={handleDelete} />
+      <ConfirmModal show={Boolean(operatorToDelete)}
+                    title="Dar de baja al operador"
+                    message={`¿Confirmás la baja de ${fullName(operatorToDelete)}? No podrá asignarse a nuevas incidencias.`}
+                    confirmLabel="Dar de baja"
+                    isLoading={isLoading}
+                    onCancel={() => setOperatorToDelete(null)}
+                    onConfirm={handleDelete} />
     </div>
   );
 };

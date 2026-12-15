@@ -1,9 +1,9 @@
 export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5216").replace(/\/$/, ""); //elimina la última barra
 
 export const AUTH_STORAGE_KEY = "munitrack-auth";
-//es la clave con la que se guarda la sesión del usuario en el almacenamiento del navegador
 export const UNAUTHORIZED_EVENT = "munitrack:unauthorized";
-//es el nombre de un evento personalizado que se dispara cuando el servidor devuelve un error 401 (no autorizado).
+// clave con la que se guarda la sesión del usuario en el almacenamiento del navegador
+// nombre de un evento personalizado que se dispara cuando el servidor devuelve un error 401 (no autorizado).
 
 export class ApiError extends Error {
   constructor(message, status = 0, details = null) {
@@ -61,6 +61,9 @@ const getErrorMessage = (status, body) => {
   return messages[status] || "No se pudo completar la solicitud.";
 };
 
+// transforma los datos del body en mensajes para el cliente
+// retorna según lo que obtuvo en la respuesta
+
 export const getApiHeaders = () => {
   const session = readStoredSession();
   const headers = {
@@ -72,6 +75,9 @@ export const getApiHeaders = () => {
   }
   return headers;
 };
+
+
+//prepara los encabezados (headers) que se envían en las solicitudes HTTP. Accept, content-type y el bearer.
 
 export const checkApiResponse = (response, responseBody) => {
   if (!response.ok) {
@@ -88,5 +94,7 @@ export const checkApiResponse = (response, responseBody) => {
 
   return responseBody;
 };
+// chequea que no haya error, sino lanza un mensaje con un evento para que otra parte lo escuche
+
 
 //archivo para comunicarme con el servidor

@@ -103,7 +103,11 @@ const CitizensPage = () => {
       <PageHeader
         title="Ciudadanos"
         description="Administrá las personas registradas y sus credenciales de acceso."
-        actions={<Button className="btn-muni-action" as={Link} to="/citizens/new"><i className="bi bi-plus-lg me-2" aria-hidden="true" />Nuevo ciudadano</Button>}
+        actions={<Button className="btn-muni-action"
+                          as={Link}
+                          to="/citizens/new"><i className="bi bi-plus-lg me-2" aria-hidden="true" />
+                          Nuevo ciudadano
+                  </Button>}
       />
       <FeedbackAlert error={citizens.length > 0 ? error : null} onClose={clearError} />
       {temporaryPassword && (
@@ -134,7 +138,15 @@ const CitizensPage = () => {
           ) : (
             <div className="table-responsive mobile-records">
               <Table hover className="align-middle">
-                <thead><tr><th>DNI</th><th>Nombre</th><th>Email</th><th>Teléfono</th><th className="text-end">Acciones</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>DNI</th>
+                    <th>Nombre</th
+                    ><th>Email</th>
+                    <th>Teléfono</th>
+                    <th className="text-end">Acciones</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {pagination.items.map((citizen) => (
                     <tr key={citizen.dni}>
@@ -143,9 +155,22 @@ const CitizensPage = () => {
                       <td data-label="Email">{citizen.email}</td>
                       <td data-label="Teléfono">{citizen.phone}</td>
                       <td data-label="Acciones" className="table-actions">
-                        <Button as={Link} to={`/citizens/${citizen.dni}`} variant="outline-primary" size="sm">Ver</Button>
-                        <Button variant="outline-warning" size="sm" onClick={() => handleResetPassword(citizen.dni)}>Restablecer clave</Button>
-                        <Button variant="outline-danger" size="sm" onClick={() => setCitizenToDelete(citizen)}>Dar de baja</Button>
+                        <Button as={Link}
+                                to={`/citizens/${citizen.dni}`}
+                                variant="outline-primary"
+                                size="sm">
+                                  Ver
+                        </Button>
+                        <Button variant="outline-warning"
+                                size="sm"
+                                onClick={() => handleResetPassword(citizen.dni)}>
+                                  Restablecer clave
+                        </Button>
+                        <Button variant="outline-danger"
+                                size="sm"
+                                onClick={() => setCitizenToDelete(citizen)}>
+                                  Dar de baja
+                        </Button>
                       </td>
                     </tr>
                   ))}

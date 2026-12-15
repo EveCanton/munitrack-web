@@ -117,15 +117,26 @@ const CitizenFormPage = () => {
                 <Col md={6} key={name}>
                   <Form.Group className="mb-3" controlId={`citizen-${name}`}>
                     <Form.Label>{label}</Form.Label>
-                    <Form.Control type={type} name={name} value={values[name]} onChange={handleChange} isInvalid={Boolean(errors[name])} disabled={isLoading || (isEditing && name === "dni")} />
+                    <Form.Control type={type}
+                                  name={name}
+                                  value={values[name]}
+                                  onChange={handleChange}
+                                  isInvalid={Boolean(errors[name])}
+                                  disabled={isLoading || (isEditing && name === "dni")} />
                     <Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback>
                   </Form.Group>
                 </Col>
               ))}
             </Row>
             <div className="form-actions">
-              <Button as={Link} to={isEditing ? `/citizens/${dni}` : "/citizens"} variant="outline-secondary">Cancelar</Button>
-              <Button type="submit" disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}</Button>
+              <Button as={Link}
+                      to={isEditing ? `/citizens/${dni}` : "/citizens"}
+                      variant="outline-secondary">
+                        Cancelar
+              </Button>
+              <Button type="submit"
+                      disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}
+              </Button>
             </div>
           </Form>
         </Card.Body>

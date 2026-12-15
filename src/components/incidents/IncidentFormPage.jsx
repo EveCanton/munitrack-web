@@ -162,20 +162,166 @@ const IncidentFormPage = () => {
       <div className="form-content-card">
       <PageHeader title={isEditing ? `Editar incidencia #${id}` : "Nueva incidencia"} />
       <FeedbackAlert error={error} onClose={clearError} />
-      <Card className="content-card form-content-card"><Card.Body><Form onSubmit={handleSubmit} noValidate>
-        <Row>
-          <Col md={6}><Form.Group className="mb-3" controlId="incident-citizen"><Form.Label>Ciudadano</Form.Label><Form.Select name="citizenDni" value={values.citizenDni} onChange={handleChange} isInvalid={Boolean(errors.citizenDni)} disabled={isLoading || Boolean(dni)}><option value="">Seleccionar ciudadano</option>{options.citizens.map((citizen) => <option key={citizen.dni} value={citizen.dni}>{fullName(citizen)} — {citizen.dni}</option>)}</Form.Select><Form.Control.Feedback type="invalid">{errors.citizenDni}</Form.Control.Feedback></Form.Group></Col>
-          <Col md={6}><Form.Group className="mb-3" controlId="incident-operator"><Form.Label>Operador a cargo</Form.Label><Form.Select name="operatorNLegajo" value={values.operatorNLegajo} onChange={handleChange} isInvalid={Boolean(errors.operatorNLegajo)} disabled={isLoading}><option value="">Seleccionar operador</option>{options.operators.map((operator) => <option key={operator.nLegajo} value={operator.nLegajo}>{fullName(operator)} — {operator.nLegajo}</option>)}</Form.Select><Form.Control.Feedback type="invalid">{errors.operatorNLegajo}</Form.Control.Feedback></Form.Group></Col>
-          <Col md={6}><Form.Group className="mb-3" controlId="incident-area"><Form.Label>Área</Form.Label><Form.Select name="areaId" value={values.areaId} onChange={handleChange} isInvalid={Boolean(errors.areaId)} disabled={isLoading}><option value="">Seleccionar área</option>{options.areas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}</Form.Select><Form.Control.Feedback type="invalid">{errors.areaId}</Form.Control.Feedback></Form.Group></Col>
-          <Col md={3}><Form.Group className="mb-3" controlId="incident-type"><Form.Label>Tipo</Form.Label><Form.Select name="type" value={values.type} onChange={handleChange} isInvalid={Boolean(errors.type)} disabled={isLoading}><option value="">Seleccionar</option>{INCIDENT_TYPES.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}</Form.Select><Form.Control.Feedback type="invalid">{errors.type}</Form.Control.Feedback></Form.Group></Col>
-          <Col md={3}><Form.Group className="mb-3" controlId="incident-state"><Form.Label>Estado</Form.Label><Form.Select name="state" value={values.state} onChange={handleChange} disabled={isLoading}>{INCIDENT_STATES.map((state) => <option key={state.value} value={state.value}>{state.label}</option>)}</Form.Select></Form.Group></Col>
-          <Col md={4}><Form.Group className="mb-3" controlId="incident-date"><Form.Label>Fecha</Form.Label><Form.Control type="date" name="date" max={today} value={values.date} onChange={handleChange} isInvalid={Boolean(errors.date)} disabled={isLoading} /><Form.Control.Feedback type="invalid">{errors.date}</Form.Control.Feedback></Form.Group></Col>
-          <Col md={8}><Form.Group className="mb-3" controlId="incident-address"><Form.Label>Dirección</Form.Label><div className="d-flex gap-2"><Form.Control name="address" value={values.address} onChange={handleChange} isInvalid={Boolean(errors.address)} disabled={isLoading} /><Button type="button" variant="outline-primary" onClick={handleNormalizeAddress} disabled={isLoading}>Validar</Button></div>{errors.address && <div className="invalid-feedback d-block">{errors.address}</div>}</Form.Group></Col>
-          <Col xs={12}>{locationMessage && <Alert variant={values.locationVerified ? "success" : "warning"}>{locationMessage}</Alert>}</Col>
-          <Col xs={12}><Form.Group className="mb-3" controlId="incident-description"><Form.Label>Descripción</Form.Label><Form.Control className="incident-description-input" as="textarea" rows={5} name="description" value={values.description} onChange={handleChange} isInvalid={Boolean(errors.description)} disabled={isLoading} maxLength={1000} /><div className="d-flex justify-content-between"><Form.Control.Feedback type="invalid">{errors.description}</Form.Control.Feedback><small className="text-secondary ms-auto">{values.description.length}/1000</small></div></Form.Group></Col>
-        </Row>
-        <div className="form-actions"><Button as={Link} to={isEditing ? `/incidents/${id}` : dni ? `/citizens/${dni}` : "/incidents"} state={isEditing ? location.state : undefined} variant="outline-secondary">Cancelar</Button><Button type="submit" disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar incidencia"}</Button></div>
-      </Form></Card.Body></Card>
+      <Card className="content-card form-content-card">
+        <Card.Body>
+          <Form onSubmit={handleSubmit} noValidate>
+            <Row>
+
+              <Col md={6}>
+                <Form.Group className="mb-3"
+                            controlId="incident-citizen">
+                  <Form.Label>Ciudadano</Form.Label>
+                  <Form.Select name="citizenDni"
+                                value={values.citizenDni}
+                                onChange={handleChange}
+                                isInvalid={Boolean(errors.citizenDni)}
+                                disabled={isLoading || Boolean(dni)}>
+                                  <option value="">Seleccionar ciudadano</option>
+                                  {options.citizens.map((citizen) => <option key={citizen.dni}
+                                                                            value={citizen.dni}>{fullName(citizen)} — {citizen.dni}
+                                                                      </option>)}
+                  </Form.Select>
+                  <Form.Control.Feedback type="invalid">{errors.citizenDni}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+              
+              <Col md={6}>
+                <Form.Group className="mb-3"
+                            controlId="incident-operator">
+                  <Form.Label>Operador a cargo</Form.Label>
+                  <Form.Select name="operatorNLegajo"
+                                value={values.operatorNLegajo}
+                                onChange={handleChange}
+                                isInvalid={Boolean(errors.operatorNLegajo)}
+                                disabled={isLoading}>
+                                  <option value="">Seleccionar operador</option>
+                                  {options.operators.map((operator) =>
+                                  <option key={operator.nLegajo}
+                                          value={operator.nLegajo}>{fullName(operator)} — {operator.nLegajo}
+                                  </option>)}
+                  </Form.Select>
+                  <Form.Control.Feedback type="invalid">{errors.operatorNLegajo}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+
+              <Col md={6}>
+                <Form.Group className="mb-3" controlId="incident-area">
+                  <Form.Label>Área</Form.Label>
+                  <Form.Select name="areaId"
+                              value={values.areaId}
+                              onChange={handleChange}
+                              isInvalid={Boolean(errors.areaId)}
+                              disabled={isLoading}>
+                                <option value="">Seleccionar área</option>
+                                {options.areas.map((area) => <option key={area.id}
+                                                                      value={area.id}>{area.name}
+                                                              </option>)}
+                  </Form.Select>
+                  <Form.Control.Feedback type="invalid">{errors.areaId}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+              
+              <Col md={3}>
+                <Form.Group className="mb-3" controlId="incident-type">
+                  <Form.Label>Tipo</Form.Label>
+                  <Form.Select name="type"
+                              value={values.type}
+                              onChange={handleChange}
+                              isInvalid={Boolean(errors.type)}
+                              disabled={isLoading}>
+                                <option value="">Seleccionar</option>
+                                {INCIDENT_TYPES.map((type) => <option key={type.value}
+                                                                      value={type.value}>{type.label}</option>)}
+                  </Form.Select>
+                  <Form.Control.Feedback type="invalid">{errors.type}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+              
+              <Col md={3}>
+                <Form.Group className="mb-3" controlId="incident-state">
+                  <Form.Label>Estado</Form.Label>
+                  <Form.Select name="state"
+                                value={values.state}
+                                onChange={handleChange}
+                                disabled={isLoading}>
+                                {INCIDENT_STATES.map((state) => <option key={state.value}
+                                                                        value={state.value}>{state.label}</option>)}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+              
+              <Col md={4}>
+                <Form.Group className="mb-3" controlId="incident-date">
+                  <Form.Label>Fecha</Form.Label>
+                  <Form.Control type="date"
+                                name="date"
+                                max={today}
+                                value={values.date}
+                                onChange={handleChange}
+                                isInvalid={Boolean(errors.date)}
+                                disabled={isLoading} />
+                  <Form.Control.Feedback type="invalid">{errors.date}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+              
+              <Col md={8}>
+                <Form.Group className="mb-3" controlId="incident-address">
+                  <Form.Label>Dirección</Form.Label>
+                  <div className="d-flex gap-2">
+                    <Form.Control name="address"
+                                  value={values.address}
+                                  onChange={handleChange}
+                                  isInvalid={Boolean(errors.address)}
+                                  disabled={isLoading} />
+                      <Button type="button"
+                              variant="outline-primary"
+                              onClick={handleNormalizeAddress}
+                              disabled={isLoading}>
+                                Validar
+                      </Button>
+                    </div>
+                    {errors.address && <div className="invalid-feedback d-block">{errors.address}</div>}
+                </Form.Group>
+              </Col>
+              
+              <Col xs={12}>{locationMessage &&
+                <Alert variant={values.locationVerified ? "success" : "warning"}>{locationMessage}</Alert>}
+              </Col>
+              
+              <Col xs={12}>
+                <Form.Group className="mb-3"
+                            controlId="incident-description">
+                  <Form.Label>Descripción</Form.Label>
+                  <Form.Control className="incident-description-input"
+                                as="textarea"
+                                rows={5}
+                                name="description"
+                                value={values.description}
+                                onChange={handleChange}
+                                isInvalid={Boolean(errors.description)}
+                                disabled={isLoading}
+                                maxLength={1000} />
+                                <div className="d-flex justify-content-between">
+                                  <Form.Control.Feedback type="invalid">{errors.description}</Form.Control.Feedback>
+                                  <small className="text-secondary ms-auto">{values.description.length}/1000</small>
+                                  </div>
+                </Form.Group>
+              </Col>
+            </Row>
+            <div className="form-actions">
+              <Button as={Link}
+                      to={isEditing ? `/incidents/${id}` : dni ? `/citizens/${dni}` : "/incidents"}
+                      state={isEditing ? location.state : undefined}
+                      variant="outline-secondary">
+                        Cancelar
+              </Button>
+              <Button type="submit"
+                      disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar incidencia"}
+              </Button>
+            </div>
+          </Form>
+        </Card.Body>
+      </Card>
       </div>
     </div>
   );

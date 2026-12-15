@@ -109,20 +109,70 @@ const OperatorFormPage = () => {
   return (
     <div className="container py-4">
       <div className="form-content-card">
-      <PageHeader title={isEditing ? "Editar operador" : "Nuevo operador"} description="Solo se pueden administrar operadores Elite y Basic." />
-      <FeedbackAlert error={error} onClose={clearError} />
-      <Card className="content-card form-content-card"><Card.Body>
-        <Form onSubmit={handleSubmit} noValidate>
-          <Row>
-            {[["name", "Nombre", "text"], ["lastName", "Apellido", "text"], ["dni", "DNI", "text"], ["nLegajo", "Número de legajo", "text"], ["email", "Email", "email"], ["phone", "Teléfono", "tel"]].map(([name, label, type]) => (
-              <Col md={6} key={name}><Form.Group className="mb-3" controlId={`operator-${name}`}><Form.Label>{label}</Form.Label><Form.Control name={name} type={type} value={values[name]} onChange={handleChange} isInvalid={Boolean(errors[name])} disabled={isLoading || (isEditing && name === "nLegajo")} /><Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback></Form.Group></Col>
-            ))}
-            <Col md={6}><Form.Group className="mb-3" controlId="operator-role"><Form.Label>Rol</Form.Label><Form.Select name="role" value={values.role} onChange={handleChange} isInvalid={Boolean(errors.role)} disabled={isLoading}><option value="">Seleccionar rol</option><option value={ROLES.OPERATOR_ELITE}>{ROLE_LABELS[ROLES.OPERATOR_ELITE]}</option><option value={ROLES.OPERATOR_BASIC}>{ROLE_LABELS[ROLES.OPERATOR_BASIC]}</option></Form.Select><Form.Control.Feedback type="invalid">{errors.role}</Form.Control.Feedback></Form.Group></Col>
-            <Col md={6}><Form.Group className="mb-3" controlId="operator-password"><Form.Label>{isEditing ? "Nueva contraseña (opcional)" : "Contraseña"}</Form.Label><Form.Control name="password" type="password" value={values.password} onChange={handleChange} isInvalid={Boolean(errors.password)} disabled={isLoading} /><Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback></Form.Group></Col>
-          </Row>
-          <div className="form-actions"><Button as={Link} to="/operators" variant="outline-secondary">Cancelar</Button><Button type="submit" disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}</Button></div>
-        </Form>
-      </Card.Body></Card>
+        <PageHeader title={isEditing ? "Editar operador" : "Nuevo operador"}
+                    description="Solo se pueden administrar operadores Elite y Basic." />
+        <FeedbackAlert error={error} onClose={clearError} />
+      <Card className="content-card form-content-card">
+        <Card.Body>
+          <Form onSubmit={handleSubmit}
+                noValidate>
+            <Row>
+              {[["name", "Nombre", "text"], ["lastName", "Apellido", "text"], ["dni", "DNI", "text"], ["nLegajo", "Número de legajo", "text"], ["email", "Email", "email"], ["phone", "Teléfono", "tel"]].map(([name, label, type]) => (
+                <Col md={6} key={name}>
+                  <Form.Group className="mb-3"
+                              controlId={`operator-${name}`}>
+                    <Form.Label>{label}</Form.Label>
+                    <Form.Control name={name}
+                                  type={type}
+                                  value={values[name]}
+                                  onChange={handleChange}
+                                  isInvalid={Boolean(errors[name])}
+                                  disabled={isLoading || (isEditing && name === "nLegajo")} />
+                    <Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback>
+                  </Form.Group>
+                </Col>
+              ))}
+              <Col md={6}>
+                <Form.Group className="mb-3" controlId="operator-role">
+                  <Form.Label>Rol</Form.Label>
+                  <Form.Select name="role"
+                                value={values.role}
+                                onChange={handleChange}
+                                isInvalid={Boolean(errors.role)}
+                                disabled={isLoading}>
+                                  <option value="">Seleccionar rol</option>
+                                  <option value={ROLES.OPERATOR_ELITE}>{ROLE_LABELS[ROLES.OPERATOR_ELITE]}</option>
+                                  <option value={ROLES.OPERATOR_BASIC}>{ROLE_LABELS[ROLES.OPERATOR_BASIC]}</option>
+                  </Form.Select>
+                  <Form.Control.Feedback type="invalid">{errors.role}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+              <Col md={6}>
+                <Form.Group className="mb-3" controlId="operator-password">
+                  <Form.Label>{isEditing ? "Nueva contraseña (opcional)" : "Contraseña"}</Form.Label>
+                  <Form.Control name="password"
+                                type="password"
+                                value={values.password}
+                                onChange={handleChange}
+                                isInvalid={Boolean(errors.password)}
+                                disabled={isLoading} />
+                  <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
+                </Form.Group>
+              </Col>
+            </Row>
+            <div className="form-actions">
+              <Button as={Link}
+                      to="/operators"
+                      variant="outline-secondary">
+                        Cancelar
+              </Button>
+              <Button type="submit"
+                      disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}
+              </Button>
+            </div>
+          </Form>
+        </Card.Body>
+      </Card>
       </div>
     </div>
   );
