@@ -34,11 +34,19 @@ const TopBar = () => {
     <div className="legacy-app-shell">
       <nav className={`navbar navbar-dark${menuOpen ? " menu-open" : ""}`} id="navbar">
         <div className="container legacy-nav-container">
-          <button type="button" className="navbar-brand mb-0 h1 border-0 bg-transparent text-white" onClick={() => goTo(isCitizen ? "/my-incidents" : "/dashboard")}>
+          <button type="button"
+                  className="navbar-brand mb-0 h1 border-0 bg-transparent text-white"
+                  onClick={() => goTo(isCitizen ? "/my-incidents" : "/dashboard")}>
+
             <img src="/munitrack-icon.svg" alt="" aria-hidden="true" className="legacy-brand-icon" />
             <span>MuniTrack</span>
           </button>
-          <button type="button" className="navbar-toggler legacy-nav-toggle" aria-controls="legacy-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"} onClick={() => setMenuOpen((open) => !open)}>
+          <button type="button"
+                  className="navbar-toggler legacy-nav-toggle"
+                  aria-controls="legacy-navigation"
+                  aria-expanded={menuOpen}
+                  aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+                  onClick={() => setMenuOpen((open) => !open)}>
             {menuOpen ? <span className="legacy-menu-close" aria-hidden="true">×</span> : <span className="navbar-toggler-icon" />}
           </button>
           <div id="legacy-navigation" className={`legacy-navigation${menuOpen ? " is-open" : ""}`}>
@@ -64,7 +72,11 @@ const TopBar = () => {
                 <div className="small text-white">{ROLE_LABELS[role] || role}</div>
               </div>
               <i className="bi bi-person-circle fs-3 text-white" aria-hidden="true" />
-              <button type="button" className="logout-button" onClick={handleLogOut} aria-label="Cerrar sesión" title="Cerrar sesión">
+              <button type="button"
+                      className="logout-button"
+                      onClick={handleLogOut}
+                      aria-label="Cerrar sesión"
+                      title="Cerrar sesión">
                 <i className="bi bi-box-arrow-right fs-3" aria-hidden="true" />
               </button>
             </div>

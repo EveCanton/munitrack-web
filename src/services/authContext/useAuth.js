@@ -8,3 +8,7 @@ export const useAuth = () => {
   }
   return context;
 };
+
+// busca el valor que está proporcionando el AuthContext.Provider más cercano en la jerarquía de componentes.
+// el componente tiene que estar dentro de provider
+// devuelve toda la info del contexto

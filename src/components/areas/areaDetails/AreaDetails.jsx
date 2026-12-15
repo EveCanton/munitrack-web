@@ -122,7 +122,8 @@ const AreaDetails = () => {
                     <p className="card-text">{area.description || "Sin descripción."}</p>
                     <div className="card-buttons">
                       <button className="btn-action edit"
-                              type="button" onClick={() => openEdit(area)}><i className="bi bi-pencil-square" /> Editar</button>
+                              type="button"
+                              onClick={() => openEdit(area)}><i className="bi bi-pencil-square" /> Editar</button>
                       <button className="btn-action delete"
                               type="button"
                               onClick={() => setAreaToDelete(area)}><i className="bi bi-trash" /> Eliminar</button>
@@ -139,7 +140,9 @@ const AreaDetails = () => {
       <Modal show={showForm}
               onHide={() => setShowForm(false)} centered>
         <Form onSubmit={handleSave} noValidate>
-          <Modal.Header closeButton><Modal.Title>{editingArea ? "Editar área" : "Nueva área"}</Modal.Title></Modal.Header>
+          <Modal.Header closeButton>
+            <Modal.Title>{editingArea ? "Editar área" : "Nueva área"}</Modal.Title>
+          </Modal.Header>
           <Modal.Body>
             <FeedbackAlert error={error} onClose={clearError} />
 
@@ -148,7 +151,8 @@ const AreaDetails = () => {
               <Form.Control value={values.name}
                             onChange={handleNameChange}
                             isInvalid={Boolean(validationErrors.name)}
-                            disabled={isLoading} /><Form.Control.Feedback type="invalid">{validationErrors.name}
+                            disabled={isLoading} />
+                <Form.Control.Feedback type="invalid">{validationErrors.name}
               </Form.Control.Feedback>
             </Form.Group>
 
@@ -162,7 +166,16 @@ const AreaDetails = () => {
                             disabled={isLoading} />
             </Form.Group>
           </Modal.Body>
-          <Modal.Footer><Button variant="outline-secondary" onClick={() => setShowForm(false)} disabled={isLoading}>Cancelar</Button><Button type="submit" disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}</Button></Modal.Footer>
+          <Modal.Footer>
+            <Button variant="outline-secondary"
+                    onClick={() => setShowForm(false)}
+                    disabled={isLoading}>
+                      Cancelar
+            </Button>
+            <Button type="submit"
+                    disabled={isLoading}>{isLoading ? "Guardando…" : "Guardar"}
+            </Button>
+          </Modal.Footer>
         </Form>
       </Modal>
       <ConfirmModal show={Boolean(areaToDelete)}

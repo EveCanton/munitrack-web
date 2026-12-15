@@ -26,7 +26,32 @@ const ProfilePage = () => {
   if (isLoading && !profile) return <LoadingState />;
   if (error && !profile) return <ErrorState error={error} onRetry={loadProfile} />;
   if (!profile) return null;
-  return <><PageHeader title="Mi perfil" description="Información asociada a tu cuenta ciudadana." /><Card className="content-card"><Card.Body><h2 className="h4 mb-4">{fullName(profile)}</h2><Row className="gy-4"><Col md={6}><span className="detail-label">DNI</span><div>{profile.dni}</div></Col><Col md={6}><span className="detail-label">Email</span><div>{profile.email || "—"}</div></Col><Col md={6}><span className="detail-label">Teléfono</span><div>{profile.phone || "—"}</div></Col><Col md={6}><span className="detail-label">Dirección</span><div>{profile.address || "—"}</div></Col></Row></Card.Body></Card></>;
+  return <>
+    <PageHeader title="Mi perfil"
+                description="Información asociada a tu cuenta ciudadana." />
+      <Card className="content-card">
+        <Card.Body>
+          <h2 className="h4 mb-4">{fullName(profile)}</h2>
+          <Row className="gy-4">
+            <Col md={6}>
+              <span className="detail-label">DNI</span>
+              <div>{profile.dni}</div>
+            </Col>
+            <Col md={6}>
+              <span className="detail-label">Email</span>
+              <div>{profile.email || "—"}</div>
+            </Col>
+            <Col md={6}>
+              <span className="detail-label">Teléfono</span>
+              <div>{profile.phone || "—"}</div></Col>
+            <Col md={6}>
+              <span className="detail-label">Dirección</span>
+              <div>{profile.address || "—"}</div>
+            </Col>
+          </Row>
+        </Card.Body>
+      </Card>
+    </>;
 };
 
 export default ProfilePage;

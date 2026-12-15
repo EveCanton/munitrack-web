@@ -10,7 +10,7 @@ const decodeTokenPayload = (token) => {
   } catch {
     return {};
   }
-}; //obtenemos las claims
+}; //obtenemos las claims 
 
 const normalizeSession = (response, remember) => {
   const accessToken = response?.accessToken || response?.token;
@@ -89,6 +89,7 @@ export const AuthProvider = ({ children }) => {
     storage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextSession));
     setSession(nextSession);
   }, []);
+  //remueve sesiones viejas y guarda la sesión nueva y actualiza el estado
 
   const logout = useCallback(() => {
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
@@ -96,16 +97,23 @@ export const AuthProvider = ({ children }) => {
     setSession(null);
   }, []);
 
+  //cierra la sesión y actualiza el estado.
+
   const startSession = useCallback((response, remember) => {
     const nextSession = normalizeSession(response, remember);
     persistSession(nextSession);
     return nextSession;
   }, [persistSession]);
 
+  //si todo va bien crea una nueva sesión y actualiza el estado
+
   const markPasswordChanged = useCallback(() => {
     if (!session) return;
     persistSession({ ...session, mustChangePassword: false });
   }, [persistSession, session]);
+
+  //para actualizar la contra
+  //spread copia todas las propiedades de la sesión actual, pero modifica mustChangePassword a false
 
   useEffect(() => {
     window.addEventListener(UNAUTHORIZED_EVENT, logout);
